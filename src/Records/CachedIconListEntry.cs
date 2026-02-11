@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Text;
+using ResourceForkReader.Utilities;
 
 namespace ResourceForkReader.Records;
 
@@ -22,7 +22,7 @@ public readonly struct CachedIconListEntry
     /// <summary>
     /// Gets the type of the cached icon list entry.
     /// </summary>
-    public string Type { get; }
+    public String4 Type { get; }
 
     /// <summary>
     /// Gets the unknown field.
@@ -57,8 +57,8 @@ public readonly struct CachedIconListEntry
         Unknown1 = BinaryPrimitives.ReadUInt16BigEndian(data.Slice(offset, 2));
         offset += 2;
 
-        Type = Encoding.ASCII.GetString(data.Slice(offset, 4));
-        offset += 4;
+        Type = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
 
         Unknown2 = BinaryPrimitives.ReadUInt32BigEndian(data.Slice(offset, 4));
         offset += 4;

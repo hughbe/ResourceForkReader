@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Text;
+using ResourceForkReader.Utilities;
 
 namespace ResourceForkReader.Records;
 
@@ -17,7 +17,7 @@ public readonly struct KindRecord
     /// <summary>
     /// Gets the application signature.
     /// </summary>    
-    public string ApplicationSignature { get; }
+    public String4 ApplicationSignature { get; }
 
     /// <summary>
     /// Gets the region code.
@@ -55,8 +55,8 @@ public readonly struct KindRecord
         // 7-75
         int offset = 0;
 
-        ApplicationSignature = Encoding.ASCII.GetString(data.Slice(offset, 4));
-        offset += 4;
+        ApplicationSignature = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
 
         RegionCode = BinaryPrimitives.ReadUInt16BigEndian(data.Slice(offset, 2));
         offset += 2;

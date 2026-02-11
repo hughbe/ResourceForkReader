@@ -1,5 +1,7 @@
+using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Text;
+using ResourceForkReader.Utilities;
 
 namespace ResourceForkReader.Records;
 
@@ -16,7 +18,7 @@ public readonly struct ApplicationListEntry
     /// <summary>
     /// Gets the creator code.
     /// </summary>
-    public string Creator { get; }
+    public String4 Creator { get; }
 
     /// <summary>
     /// Gets the directory ID.
@@ -44,10 +46,10 @@ public readonly struct ApplicationListEntry
         // Structure documented in https://github.com/fuzziqersoftware/resource_dasm/blob/master/src/SystemTemplates.cc#L289-L295
         int offset = 0;
 
-        Creator = Encoding.ASCII.GetString(data.Slice(offset, 4));
-        offset += 4;
+        Creator = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
 
-        DirectoryID = BitConverter.ToUInt32(data.Slice(offset, 4).ToArray().Reverse().ToArray(), 0);
+        DirectoryID = BinaryPrimitives.ReadUInt32BigEndian(data.Slice(offset, 4));
         offset += 4;
 
         byte appNameLength = data[offset];

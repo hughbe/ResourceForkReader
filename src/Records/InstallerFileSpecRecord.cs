@@ -1,6 +1,5 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Text;
 using ResourceForkReader.Utilities;
 
 namespace ResourceForkReader.Records;
@@ -18,12 +17,12 @@ public readonly struct InstallerFileSpecRecord
     /// <summary>
     /// Gets the file type.
     /// </summary>
-    public string FileType { get; }
+    public String4 FileType { get; }
 
     /// <summary>
     /// Gets the file creator.
     /// </summary>
-    public string FileCreator { get; }
+    public String4 FileCreator { get; }
 
     /// <summary>
     /// Gets the file name.
@@ -55,11 +54,11 @@ public readonly struct InstallerFileSpecRecord
         // Structure documented in https://github.com/fuzziqersoftware/resource_dasm/blob/master/src/SystemTemplates.cc#L585-L601
         int offset = 0;
 
-        FileType = Encoding.ASCII.GetString(data.Slice(offset, 4));
-        offset += 4;
+        FileType = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
 
-        FileCreator = Encoding.ASCII.GetString(data.Slice(offset, 4));
-        offset += 4;
+        FileCreator = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
 
         CreationDate = SpanUtilities.ReadMacOSTimestamp(data.Slice(offset, 4));
         offset += 4;

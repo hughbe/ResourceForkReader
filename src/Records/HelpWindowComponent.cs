@@ -1,6 +1,5 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Text;
 using ResourceForkReader.Utilities;
 
 namespace ResourceForkReader.Records;
@@ -23,7 +22,7 @@ public readonly struct HelpWindowComponent
     /// <summary>
     /// Gets the resource type of this Help Window Component.
     /// </summary>
-    public string ResourceType { get; }
+    public String4 ResourceType { get; }
 
     /// <summary>
     /// Gets the length of the comparison string or window kind.
@@ -56,8 +55,8 @@ public readonly struct HelpWindowComponent
         offset += 2;
 
         // ype of associated resource. A resource type; either 'hrct' or 'hdlg'.
-        ResourceType = Encoding.ASCII.GetString(data.Slice(offset, 4));
-        offset += 4;
+        ResourceType = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
 
         // Length of comparison string—or a windowKind value. If the
         // integer in this element is positive, this is the number of

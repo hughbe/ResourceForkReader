@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Text;
+using ResourceForkReader.Utilities;
 
 namespace ResourceForkReader.Records;
 
@@ -17,7 +17,7 @@ public readonly struct AliasRecord
     /// <summary>
     /// The type of the Alias Record.
     /// </summary>
-    public string Type { get; }
+    public String4 Type { get; }
 
     /// <summary>
     /// The length of the private data.
@@ -45,8 +45,8 @@ public readonly struct AliasRecord
         // 4-4 to 4-5
         int offset = 0;
 
-        Type = Encoding.ASCII.GetString(data.Slice(offset, 4));
-        offset += 4;
+        Type = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
         
         DataLength = BinaryPrimitives.ReadUInt16BigEndian(data.Slice(offset, 2));
         offset += 2;

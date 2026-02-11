@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Text;
+using ResourceForkReader.Utilities;
 
 namespace ResourceForkReader.Records;
 
@@ -12,7 +12,7 @@ public readonly struct BundleRecord
     /// <summary>
     /// Gets the owner of the bundle.
     /// </summary>
-    public string Owner { get; }
+    public String4 Owner { get; }
 
     /// <summary>
     /// Gets the owner ID of the bundle.
@@ -37,8 +37,8 @@ public readonly struct BundleRecord
     {
         int offset = 0;
         
-        Owner = Encoding.ASCII.GetString(data.Slice(offset, 4));
-        offset += 4;
+        Owner = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
 
         OwnerID = BinaryPrimitives.ReadUInt16BigEndian(data.Slice(offset, 2));
         offset += 2;
@@ -72,7 +72,7 @@ public readonly struct BundleRecord
         /// <summary>
         /// Gets the type of the bundle.
         /// </summary>
-        public string Type { get; }
+        public String4 Type { get; }
 
         /// <summary>
         /// Gets the number of mappings for this bundle type.
@@ -99,8 +99,8 @@ public readonly struct BundleRecord
 
             int offset = 0;
 
-            Type = Encoding.ASCII.GetString(data.Slice(offset, 4));
-            offset += 4;
+            Type = new String4(data.Slice(offset, String4.Size));
+            offset += String4.Size;
 
             NumberOfMappings = BinaryPrimitives.ReadUInt16BigEndian(data.Slice(offset, 2));
             offset += 2;

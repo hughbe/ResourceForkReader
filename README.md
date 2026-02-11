@@ -75,12 +75,12 @@ foreach (var (type, entries) in resourceFork.Map.Types)
 
 ### ResourceForkMap
 
-- `Types`: `Dictionary<string, List<ResourceListEntry>>` mapping 4-char type codes (e.g., "CODE", "STR#") to resource entries.
+- `Types`: `Dictionary<String4, List<ResourceListEntry>>` mapping 4-char type codes (e.g., "CODE", "STR#") to resource entries. `String4` implicitly converts to/from `string`.
 - `ResourceTypeCount`: Number of resource types in the map.
 
 ### ResourceTypeListItem
 
-- `Type`: 4-character resource type code.
+- `Type`: 4-character resource type code (`String4`).
 - `ResourceCount`: Number of resources of this type.
 - `ResourceListOffset`: Offset to the list of resources of this type.
 
@@ -91,6 +91,14 @@ foreach (var (type, entries) in resourceFork.Map.Types)
 - `Attributes`: Resource attributes (see below).
 - `DataOffset`: Offset to the resource data.
 - `ReservedHandle`: Reserved for handle to resource.
+
+### String4
+
+A zero-allocation inline array struct for 4-byte resource type codes (e.g., `CODE`, `STR#`).
+
+- Implicit conversion to and from `string` for convenient dictionary lookups and switch statements.
+- Efficient equality and hashing via raw integer comparison.
+- Used throughout the library for resource type codes, creator codes, and other 4-byte identifiers.
 
 ### ResourceAttribute (enum)
 
@@ -117,10 +125,12 @@ Console.WriteLine($"Resource Types: {map.ResourceTypeCount}");
 
 ### Working with String Resources
 
+Resource type keys use the `String4` struct, which implicitly converts to and from `string`:
+
 ```csharp
 using ResourceForkReader.Records;
 
-// Read a 'STR ' resource
+// String4 supports implicit conversion from string literals
 var strEntries = resourceFork.Map.Types["STR "];
 foreach (var entry in strEntries)
 {
@@ -139,6 +149,22 @@ foreach (var entry in strListEntries)
     }
 }
 ```
+
+---
+
+## Benchmarks
+
+Run the benchmarks with:
+
+```sh
+dotnet run --project benchmarks -c Release
+```
+
+| Benchmark | Time | Allocated |
+|---|---|---|
+| ReadSmallFork (~1.8 KB file) | 151.5 ns | 1.01 KB |
+| ReadMediumFork (~384 KB file) | 1,302 ns | 7.66 KB |
+| ReadLargeFork (~655 KB file) | 3,262 ns | 18.77 KB |
 
 ---
 

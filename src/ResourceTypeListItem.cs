@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Text;
+using ResourceForkReader.Utilities;
 
 namespace ResourceForkReader;
 
@@ -17,7 +17,7 @@ public struct ResourceTypeListItem
     /// <summary>
     /// Gets the 4-character resource type code (e.g., "CODE", "STR#", "ICON").
     /// </summary>
-    public string Type { get; }
+    public String4 Type { get; }
 
     /// <summary>
     /// Gets the number of resources of this type minus 1.
@@ -41,10 +41,10 @@ public struct ResourceTypeListItem
             throw new ArgumentException($"Data must be exactly {Size} bytes long.", nameof(data));
         }
 
-
         int offset = 0;
-        Type = Encoding.ASCII.GetString(data.Slice(offset, 4));
-        offset += 4;
+
+        Type = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
 
         ResourceCount = BinaryPrimitives.ReadUInt16BigEndian(data[offset..]);
         offset += 2;

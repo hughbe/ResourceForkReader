@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Text;
+using ResourceForkReader.Utilities;
 
 namespace ResourceForkReader.Records;
 
@@ -17,17 +17,17 @@ public readonly struct ComponentDescription
     /// <summary>
     /// Type of the component (4-character code).
     /// </summary>
-    public string Type { get; }
+    public String4 Type { get; }
 
     /// <summary>
     /// Subtype of the component (4-character code).
     /// </summary>
-    public string SubType { get; }
+    public String4 SubType { get; }
 
     /// <summary>
     /// Manufacturer of the component (4-character code).
     /// </summary>
-    public string Manufacturer { get; }
+    public String4 Manufacturer { get; }
 
     /// <summary>
     /// Flags for the component.
@@ -66,8 +66,8 @@ public readonly struct ComponentDescription
         // QuickTime components supplied by Apple. You can define your
         // own component type code as long as you register it with Apple’s
         // Component Registry Group.
-        Type = Encoding.ASCII.GetString(data.Slice(offset, 4));
-        offset += 4;
+        Type = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
 
         // A four-character code that identifies the subtype of the component.
         // Different subtypes of a component type may support additional
@@ -81,8 +81,8 @@ public readonly struct ComponentDescription
         // restrictions on the content you assign to this field. If no additional
         // information is appropriate for your component type, you may set
         // the componentSubType field to 0.
-        SubType = Encoding.ASCII.GetString(data.Slice(offset, 4));
-        offset += 4;
+        SubType = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
 
         // A four-character code that identifies the manufacturer of the
         // component. This field allows for further differentiation between
@@ -94,8 +94,8 @@ public readonly struct ComponentDescription
         // component. You obtain your manufacturer code, which can be the
         // same as your application signature, from Apple’s Component
         // Registry Group.
-        Manufacturer = Encoding.ASCII.GetString(data.Slice(offset, 4));
-        offset += 4;
+        Manufacturer = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
 
         // A 32-bit field that provides additional information about a particular
         // component.

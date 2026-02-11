@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Text;
+using ResourceForkReader.Utilities;
 
 namespace ResourceForkReader.Records;
 
@@ -17,7 +17,7 @@ public readonly struct ResEditResourceRecord
     /// <summary>
     /// Gets the resource type.
     /// </summary>
-    public string ResourceType { get; }
+    public String4 ResourceType { get; }
 
     /// <summary>
     /// Gets the list of function codes.
@@ -39,8 +39,8 @@ public readonly struct ResEditResourceRecord
         // Structure partially documented in https://github.com/fuzziqersoftware/resource_dasm/blob/master/src/ResourceFile.cc#L1411-L1431
         int offset = 0;
 
-        ResourceType = Encoding.ASCII.GetString(data.Slice(offset, 4));
-        offset += 4;
+        ResourceType = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
 
         var functions = new ushort[9];
         for (int i = 0; i < 9; i++)

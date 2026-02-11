@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Text;
+using ResourceForkReader.Utilities;
+
 
 namespace ResourceForkReader.Records;
 
@@ -22,7 +23,7 @@ public readonly struct ResEditMapException
     /// <summary>
     /// Gets the type code indicating the resource type that this exception applies to.
     /// </summary>
-    public string MapToType { get; }
+    public String4 MapToType { get; }
 
     /// <summary>
     /// Gets a byte indicating whether this exception is for editor-only resources.
@@ -47,8 +48,8 @@ public readonly struct ResEditMapException
         ResourceID = BinaryPrimitives.ReadInt16BigEndian(data.Slice(offset, 2));
         offset += 2;
 
-        MapToType = Encoding.ASCII.GetString(data.Slice(offset, 4));
-        offset += 4;
+        MapToType = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
 
         EditorOnly = data[offset];
         offset += 1;

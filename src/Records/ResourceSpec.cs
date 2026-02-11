@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Text;
+using ResourceForkReader.Utilities;
 
 namespace ResourceForkReader.Records;
 
@@ -17,7 +17,7 @@ public readonly struct ResourceSpec
     /// <summary>
     /// Gets the resource type of the resource.
     /// </summary>
-    public string Type { get; }
+    public String4 Type { get; }
 
     /// <summary>
     /// Gets the resource ID of the resource.
@@ -36,8 +36,8 @@ public readonly struct ResourceSpec
         int offset = 0;
 
         // A four-character code that specifies the resource type.
-        Type = Encoding.ASCII.GetString(data.Slice(offset, 4));
-        offset += 4;
+        Type = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
 
         // A signed integer that specifies the resource ID.
         ResourceID = BinaryPrimitives.ReadInt16BigEndian(data.Slice(offset, 2));

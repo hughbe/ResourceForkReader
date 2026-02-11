@@ -1,6 +1,5 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Text;
 using ResourceForkReader.Utilities;
 
 namespace ResourceForkReader.Records;
@@ -48,27 +47,27 @@ public readonly struct LongDateFormatRecord
     /// <summary>
     /// Gets the separator string 0.
     /// </summary>
-    public string SeparatorString0 { get; }
+    public String4 SeparatorString0 { get; }
 
     /// <summary>
     /// Gets the separator string 1.
     /// </summary>
-    public string SeparatorString1 { get; }
+    public String4 SeparatorString1 { get; }
 
     /// <summary>
     /// Gets the separator string 2.
     /// </summary>
-    public string SeparatorString2 { get; }
+    public String4 SeparatorString2 { get; }
 
     /// <summary>
     /// Gets the separator string 3.
     /// </summary>
-    public string SeparatorString3 { get; }
+    public String4 SeparatorString3 { get; }
 
     /// <summary>
     /// Gets the separator string 4.
     /// </summary>
-    public string SeparatorString4 { get; }
+    public String4 SeparatorString4 { get; }
 
     /// <summary>
     /// Gets the region code.
@@ -169,32 +168,32 @@ public readonly struct LongDateFormatRecord
 
         // String that precedes (in memory) the first element in a long date.
         // See Table B-5 and Figure B-3.
-        SeparatorString0 = Encoding.ASCII.GetString(data.Slice(offset, 4)).TrimEnd('\0');
-        offset += 4;
+        SeparatorString0 = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
 
         // String that separates the first and second elements in a long date.
         // See Table B-5 and Figure B-3. This string is suppressed if the
         // first element in the long date is suppressed.
-        SeparatorString1 = Encoding.ASCII.GetString(data.Slice(offset, 4)).TrimEnd('\0');
-        offset += 4;
+        SeparatorString1 = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
 
         // String that separates the second and third elements in a long date.
         // See Table B-5 and Figure B-3. This string is suppressed if the
         // second element in the long date is suppressed.
-        SeparatorString2 = Encoding.ASCII.GetString(data.Slice(offset, 4)).TrimEnd('\0');
-        offset += 4;
+        SeparatorString2 = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
 
         // String that separates the third and fourth elements in a long date.
         // See Table B-5 and Figure B-3. This string is suppressed if the
         // third element in the long date is suppressed.
-        SeparatorString3 = Encoding.ASCII.GetString(data.Slice(offset, 4)).TrimEnd('\0');
-        offset += 4;
+        SeparatorString3 = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
 
         // String that follows the fourth element in a long date.
         // See Table B-5 and Figure B-3. This string is suppressed if the
         // fourth element in the long date is suppressed.
-        SeparatorString4 = Encoding.ASCII.GetString(data.Slice(offset, 4)).TrimEnd('\0');
-        offset += 4;
+        SeparatorString4 = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
 
         // Region code and version number. The code number of the region that
         // this resource applies to is in the high-order byte, and the version

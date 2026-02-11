@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
+using ResourceForkReader.Utilities;
 
 namespace ResourceForkReader;
 
@@ -26,7 +27,7 @@ public struct ResourceForkMap
     /// <summary>
     /// Gets a dictionary mapping 4-character resource type codes to lists of resource entries.
     /// </summary>
-    public Dictionary<string, List<ResourceListEntry>> Types { get; }
+    public Dictionary<String4, List<ResourceListEntry>> Types { get; }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ResourceForkMap"/> struct by parsing binary data.
@@ -69,7 +70,7 @@ public struct ResourceForkMap
         else
         {
             // Read the resource types and the entries.
-            var types = new Dictionary<string, List<ResourceListEntry>>(ResourceTypeCount + 1);
+            var types = new Dictionary<String4, List<ResourceListEntry>>(ResourceTypeCount + 1);
             for (int i = 0; i < ResourceTypeCount + 1; i++)
             {
                 var resourceType = new ResourceTypeListItem(data.Slice(offset, ResourceTypeListItem.Size));

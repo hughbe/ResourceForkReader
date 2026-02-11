@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Text;
+using ResourceForkReader.Utilities;
 
 namespace ResourceForkReader.Records;
 
@@ -17,7 +17,7 @@ public readonly struct MacintoshModel
     /// <summary>
     /// Gets the model type.
     /// </summary>
-    public string ModelType { get; }
+    public String4 ModelType { get; }
 
     /// <summary>
     /// Gets the installation status.
@@ -39,8 +39,8 @@ public readonly struct MacintoshModel
         // Structure documented in https://github.com/fuzziqersoftware/resource_dasm/blob/master/src/SystemTemplates.cc#L1078-L1087
         int offset = 0;
 
-        ModelType = Encoding.ASCII.GetString(data.Slice(offset, 4));
-        offset += 4;
+        ModelType = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
 
         InstallationStatus = (MacintoshModelInstallationStatus)BinaryPrimitives.ReadUInt32BigEndian(data.Slice(offset, 4));
         offset += 4;

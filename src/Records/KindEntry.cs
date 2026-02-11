@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Text;
 using ResourceForkReader.Utilities;
 
 namespace ResourceForkReader.Records;
@@ -17,7 +16,7 @@ public readonly struct KindEntry
     /// <summary>
     /// Gets the file type.
     /// </summary>
-    public string FileType { get; }
+    public String4 FileType { get; }
 
     /// <summary>
     /// Gets the kind string.
@@ -41,8 +40,8 @@ public readonly struct KindEntry
         // 7-75
         int offset = 0;
 
-        FileType = Encoding.ASCII.GetString(data.Slice(offset, 4));
-        offset += 4;
+        FileType = new String4(data.Slice(offset, String4.Size));
+        offset += String4.Size;
 
         KindString = SpanUtilities.ReadPascalString(data[offset..], out int kindStringBytesRead);
         offset += kindStringBytesRead;
