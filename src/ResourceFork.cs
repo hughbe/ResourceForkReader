@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Buffers.Binary;
 
 namespace ResourceForkReader;
@@ -54,15 +55,27 @@ public class ResourceFork
         }
 
         _stream.Seek(mapOffset, SeekOrigin.Begin);
-        Span<byte> mapData = Header.MapLength <= 1024
-            ? stackalloc byte[(int)Header.MapLength]
-            : new byte[Header.MapLength];
-        if (_stream.Read(mapData) != Header.MapLength)
+        int mapLength = (int)Header.MapLength;
+        byte[]? rentedArray = null;
+        Span<byte> mapData = mapLength <= 1024
+            ? stackalloc byte[mapLength]
+            : (rentedArray = ArrayPool<byte>.Shared.Rent(mapLength)).AsSpan(0, mapLength);
+        try
         {
-            throw new ArgumentException("Unable to read complete resource fork map from stream.", nameof(stream));
-        }
+            if (_stream.Read(mapData) != mapLength)
+            {
+                throw new ArgumentException("Unable to read complete resource fork map from stream.", nameof(stream));
+            }
 
-        Map = new ResourceForkMap(mapData);
+            Map = new ResourceForkMap(mapData);
+        }
+        finally
+        {
+            if (rentedArray != null)
+            {
+                ArrayPool<byte>.Shared.Return(rentedArray);
+            }
+        }
     }
 
     /// <summary>
@@ -106,8 +119,7 @@ public class ResourceFork
         int dataSize = BinaryPrimitives.ReadInt32BigEndian(sizeData);
 
         // Read the resource data
-        // Copy in chunks of 512 bytes.
-        const int BufferSize = 512;
+        const int BufferSize = 4096;
         Span<byte> buffer = stackalloc byte[BufferSize];
         int remaining = dataSize;
         while (remaining > 0)

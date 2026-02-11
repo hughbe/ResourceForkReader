@@ -106,12 +106,12 @@ public struct ResourceListEntry
             return string.Empty;
         }
 
-        byte[] nameBytes = new byte[nameLength];
-        if (fork._stream.Read(nameBytes, 0, nameLength) != nameLength)
+        Span<byte> nameBytes = stackalloc byte[nameLength];
+        if (fork._stream.Read(nameBytes) != nameLength)
         {
             throw new ArgumentException("Failed to read the full resource name from the stream.", nameof(fork));
         }
-        
+
         return Encoding.ASCII.GetString(nameBytes);
     }
 }

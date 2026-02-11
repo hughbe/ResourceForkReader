@@ -81,20 +81,16 @@ public struct ResourceForkMap
                     throw new ArgumentException("Resource list offset is out of bounds.", nameof(data));
                 }
 
-                for (int j = 0; j < resourceType.ResourceCount + 1; j++)
+                int entryCount = resourceType.ResourceCount + 1;
+                var entries = new List<ResourceListEntry>(entryCount);
+                for (int j = 0; j < entryCount; j++)
                 {
                     var entry = new ResourceListEntry(data.Slice(resourceListOffset, ResourceListEntry.Size));
                     resourceListOffset += ResourceListEntry.Size;
-
-                    if (!types.TryGetValue(resourceType.Type, out var entries))
-                    {
-                        entries = [];
-                        types[resourceType.Type] = entries;
-                    }
-
                     entries.Add(entry);
                 }
 
+                types[resourceType.Type] = entries;
             }
 
             Types = types;
