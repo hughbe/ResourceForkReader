@@ -49,14 +49,14 @@ public struct ResourceForkMap
         Debug.Assert(offset == ResourceForkMapHeader.Size, "Did not consume all data for ResourceForkMap header.");
 
         // Move to the resource type list.
-        if (Header.ResourceTypeListOffset >= data.Length)
+        if (Header.ResourceTypeListOffset + 2 > data.Length)
         {
             throw new ArgumentException("Resource type list offset is out of bounds.", nameof(data));
         }
 
         offset = Header.ResourceTypeListOffset;
 
-        // The documentation incorrectly states that this is part of the 
+        // The documentation incorrectly states that this is part of the
         // header when it is actually part of the list.
         // Number of types in the map minus 1
         ResourceTypeCount = BinaryPrimitives.ReadUInt16BigEndian(data[offset..]);
@@ -73,6 +73,11 @@ public struct ResourceForkMap
             var types = new Dictionary<String4, List<ResourceListEntry>>(ResourceTypeCount + 1);
             for (int i = 0; i < ResourceTypeCount + 1; i++)
             {
+                if (offset + ResourceTypeListItem.Size > data.Length)
+                {
+                    throw new ArgumentException("Resource type list extends beyond the end of the map data.", nameof(data));
+                }
+
                 var resourceType = new ResourceTypeListItem(data.Slice(offset, ResourceTypeListItem.Size));
                 offset += ResourceTypeListItem.Size;
 
@@ -86,6 +91,11 @@ public struct ResourceForkMap
                 var entries = new List<ResourceListEntry>(entryCount);
                 for (int j = 0; j < entryCount; j++)
                 {
+                    if (resourceListOffset + ResourceListEntry.Size > data.Length)
+                    {
+                        throw new ArgumentException("Resource list entry extends beyond the end of the map data.", nameof(data));
+                    }
+
                     var entry = new ResourceListEntry(data.Slice(resourceListOffset, ResourceListEntry.Size));
                     resourceListOffset += ResourceListEntry.Size;
                     entries.Add(entry);

@@ -103,7 +103,7 @@ public class ResourceFork
 
         // Calculate the absolute offset of the resource data
         long dataOffset = _baseOffset + Header.DataOffset + entry.DataOffset;
-        if (dataOffset >= _stream.Length)
+        if (dataOffset + 4 > _stream.Length)
         {
             throw new ArgumentException("Resource data offset is out of bounds.", nameof(entry));
         }

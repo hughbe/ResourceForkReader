@@ -82,6 +82,8 @@ public struct ResourceListEntry
     /// <returns>The resource name as a string, or an empty string if the resource has no name.</returns>
     public readonly string GetName(ResourceFork fork)
     {
+        ArgumentNullException.ThrowIfNull(fork);
+
         if (NameOffset == 0xFFFF)
         {
             return string.Empty;
@@ -101,7 +103,7 @@ public struct ResourceListEntry
         fork._stream.Seek(absoluteNameOffset, SeekOrigin.Begin);
         
         var nameLength = fork._stream.ReadByte();
-        if (nameLength == 0)
+        if (nameLength <= 0)
         {
             return string.Empty;
         }

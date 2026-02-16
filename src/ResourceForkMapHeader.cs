@@ -44,11 +44,6 @@ public struct ResourceForkMapHeader
     public ushort ResourceNameListOffset { get; }
 
     /// <summary>
-    /// Gets the number of resource types in the map.
-    /// </summary>
-    public ushort ResourceTypeCount { get; }
-
-    /// <summary>
     /// Initializes a new instance of the <see cref="ResourceForkMapHeader"/> struct by parsing binary data.
     /// </summary>
     /// <param name="data">A span containing the resource map data (exactly 28 bytes).</param>

@@ -86,7 +86,7 @@ foreach (var (type, entries) in resourceFork.Map.Types)
 
 ### ResourceListEntry
 
-- `ID`: Resource ID (ushort).
+- `ID`: Resource ID (short).
 - `NameOffset`: Offset to the resource name (if present).
 - `Attributes`: Resource attributes (see below).
 - `DataOffset`: Offset to the resource data.
@@ -100,7 +100,7 @@ A zero-allocation inline array struct for 4-byte resource type codes (e.g., `COD
 - Efficient equality and hashing via raw integer comparison.
 - Used throughout the library for resource type codes, creator codes, and other 4-byte identifiers.
 
-### ResourceAttribute (enum)
+### ResourceAttributes (enum)
 
 - `None`, `Changed`, `Preload`, `Protected`, `Locked`, `Purgeable`, `SystemHeap`, etc.
 
@@ -148,6 +148,52 @@ foreach (var entry in strListEntries)
         Console.WriteLine($"  - {str}");
     }
 }
+```
+
+---
+
+## Dumper CLI
+
+A command-line tool for inspecting and extracting resources from resource fork files.
+
+### Usage
+
+```sh
+dotnet run --project dumper -- <command> [options]
+```
+
+### Commands
+
+| Command | Description |
+|---------|-------------|
+| `header <input>` | Dump the resource fork header information |
+| `list <input>` | List all resource types and entries |
+| `hexdump <input> <type> <id>` | Hex dump a resource's data |
+| `extract <input>` | Extract resources from the resource fork |
+
+### Examples
+
+```sh
+# Show header information
+dotnet run --project dumper -- header MyResourceFile.res
+
+# List all resources
+dotnet run --project dumper -- list MyResourceFile.res
+
+# List only 'STR#' resources in brief mode
+dotnet run --project dumper -- list MyResourceFile.res -t "STR#" -b
+
+# Hex dump a specific resource (type 'ICON', ID 128)
+dotnet run --project dumper -- hexdump MyResourceFile.res ICON 128
+
+# Hex dump with offset and byte limit
+dotnet run --project dumper -- hexdump MyResourceFile.res CODE 0 --offset 16 -n 512
+
+# Extract all resources to a directory
+dotnet run --project dumper -- extract MyResourceFile.res -o output
+
+# Extract only 'snd ' resources (dry run)
+dotnet run --project dumper -- extract MyResourceFile.res -t "snd " --dry-run
 ```
 
 ---
