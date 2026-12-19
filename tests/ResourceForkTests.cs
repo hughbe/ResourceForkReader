@@ -20,7 +20,7 @@ public class ResourceForkTests
     [InlineData("Testing/Desktop_NoComment.res")]
     [InlineData("Testing/Desktop_Comment.res")]
     [InlineData("Testing/Desktop_MultiComments.res")]
-    [InlineData("System1.0/DeskTop.res")]
+    [InlineData("System1.0/Desktop.res")]
     [InlineData("System1.0/Disk Copy.res")]
     [InlineData("System1.0/Finder.res")]
     [InlineData("System1.0/Font Mover.res")]
@@ -109,7 +109,7 @@ public class ResourceForkTests
     [InlineData("System5/Desktop.res")]
     [InlineData("System5/System Tools 1/TeachText.res")]
     [InlineData("System5/System Tools 1/System Folder/Color.res")]
-    [InlineData("System5/System Tools 1/System Folder/DA?Handler.res")]
+    [InlineData("System5/System Tools 1/System Folder/DA_Handler.res")]
     [InlineData("System5/System Tools 1/System Folder/Easy Access.res")]
     [InlineData("System5/System Tools 1/System Folder/Finder.res")]
     [InlineData("System5/System Tools 1/System Folder/General.res")]
@@ -134,7 +134,7 @@ public class ResourceForkTests
     [InlineData("System5/System Tools 2/System Folder/Background Printing.res")]
     [InlineData("System5/System Tools 2/System Folder/Backgrounder.res")]
     [InlineData("System5/System Tools 2/System Folder/Color.res")]
-    [InlineData("System5/System Tools 2/System Folder/DA?Handler.res")]
+    [InlineData("System5/System Tools 2/System Folder/DA_Handler.res")]
     [InlineData("System5/System Tools 2/System Folder/Easy Access.res")]
     [InlineData("System5/System Tools 2/System Folder/Finder.res")]
     [InlineData("System5/System Tools 2/System Folder/General.res")]
@@ -156,7 +156,7 @@ public class ResourceForkTests
     [InlineData("System5/Utilities 1/HDBackup.res")]
     [InlineData("System5/Utilities 1/TeachText.res")]
     [InlineData("System5/Utilities 1/System Folder/Color.res")]
-    [InlineData("System5/Utilities 1/System Folder/DA?Handler.res")]
+    [InlineData("System5/Utilities 1/System Folder/DA_Handler.res")]
     [InlineData("System5/Utilities 1/System Folder/Easy Access.res")]
     [InlineData("System5/Utilities 1/System Folder/Finder.res")]
     [InlineData("System5/Utilities 1/System Folder/General.res")]
@@ -281,29 +281,29 @@ public class ResourceForkTests
     [InlineData("System7/Apple Extras/About the MacOS/About the System Folder.res")]
     [InlineData("System7/Apple Extras/AppleCD Audio Player/AppleCD Audio Player Guide.res")]
     [InlineData("System7/Apple Extras/AppleCD Audio Player/AppleCD Audio Player.res")]
-    [InlineData("System7/Apple Extras/AppleScript?/Script Editor.res")]
-    [InlineData("System7/Apple Extras/AppleScript?/Using AppleScript part 1.res")]
-    [InlineData("System7/Apple Extras/AppleScript?/Using AppleScript part 2.res")]
-    [InlineData("System7/Apple Extras/AppleScript?/Automated Tasks/About Automated Tasks.res")]
-    [InlineData("System7/Apple Extras/AppleScript?/Automated Tasks/Add Alias to Apple Menu.res")]
-    [InlineData("System7/Apple Extras/AppleScript?/Automated Tasks/Find Original from Alias.res")]
-    [InlineData("System7/Apple Extras/AppleScript?/Automated Tasks/Share a Folder (no Guest).res")]
-    [InlineData("System7/Apple Extras/AppleScript?/Automated Tasks/Share a Folder.res")]
-    [InlineData("System7/Apple Extras/AppleScript?/Automated Tasks/Start File Sharing.res")]
-    [InlineData("System7/Apple Extras/AppleScript?/Automated Tasks/Stop File Sharing.res")]
-    [InlineData("System7/Apple Extras/AppleScript?/Automated Tasks/Turn Sound Off.res")]
-    [InlineData("System7/Apple Extras/AppleScript?/Automated Tasks/Turn Sound On.res")]
-    [InlineData("System7/Apple Extras/AppleScript?/More Automated Tasks/About More Automated Tasks.res")]
-    [InlineData("System7/Apple Extras/AppleScript?/More Automated Tasks/Alert When Folder Changes.res")]
-    [InlineData("System7/Apple Extras/AppleScript?/More Automated Tasks/Change Monitor to 256.res")]
-    [InlineData("System7/Apple Extras/AppleScript?/More Automated Tasks/Change Monitor to B&W.res")]
-    [InlineData("System7/Apple Extras/AppleScript?/More Automated Tasks/Hide_Show Folder Sizes.res")]
-    [InlineData("System7/Apple Extras/AppleScript?/More Automated Tasks/Synchronize Folders.res")]
+    [InlineData("System7/Apple Extras/AppleScript_/Script Editor.res")]
+    [InlineData("System7/Apple Extras/AppleScript_/Using AppleScript part 1.res")]
+    [InlineData("System7/Apple Extras/AppleScript_/Using AppleScript part 2.res")]
+    [InlineData("System7/Apple Extras/AppleScript_/Automated Tasks/About Automated Tasks.res")]
+    [InlineData("System7/Apple Extras/AppleScript_/Automated Tasks/Add Alias to Apple Menu.res")]
+    [InlineData("System7/Apple Extras/AppleScript_/Automated Tasks/Find Original from Alias.res")]
+    [InlineData("System7/Apple Extras/AppleScript_/Automated Tasks/Share a Folder (no Guest).res")]
+    [InlineData("System7/Apple Extras/AppleScript_/Automated Tasks/Share a Folder.res")]
+    [InlineData("System7/Apple Extras/AppleScript_/Automated Tasks/Start File Sharing.res")]
+    [InlineData("System7/Apple Extras/AppleScript_/Automated Tasks/Stop File Sharing.res")]
+    [InlineData("System7/Apple Extras/AppleScript_/Automated Tasks/Turn Sound Off.res")]
+    [InlineData("System7/Apple Extras/AppleScript_/Automated Tasks/Turn Sound On.res")]
+    [InlineData("System7/Apple Extras/AppleScript_/More Automated Tasks/About More Automated Tasks.res")]
+    [InlineData("System7/Apple Extras/AppleScript_/More Automated Tasks/Alert When Folder Changes.res")]
+    [InlineData("System7/Apple Extras/AppleScript_/More Automated Tasks/Change Monitor to 256.res")]
+    [InlineData("System7/Apple Extras/AppleScript_/More Automated Tasks/Change Monitor to B&W.res")]
+    [InlineData("System7/Apple Extras/AppleScript_/More Automated Tasks/Hide_Show Folder Sizes.res")]
+    [InlineData("System7/Apple Extras/AppleScript_/More Automated Tasks/Synchronize Folders.res")]
     [InlineData("System7/System Folder/Finder.res")]
     [InlineData("System7/System Folder/MacTCP DNR.res")]
     [InlineData("System7/System Folder/Scrapbook File.res")]
     [InlineData("System7/System Folder/System.res")]
-    [InlineData("System7/System Folder/Apple Menu Items/? Shut Down.res")]
+    [InlineData("System7/System Folder/Apple Menu Items/_ Shut Down.res")]
     [InlineData("System7/System Folder/Apple Menu Items/Alarm Clock.res")]
     [InlineData("System7/System Folder/Apple Menu Items/AppleCD Audio Player.res")]
     [InlineData("System7/System Folder/Apple Menu Items/Automated Tasks.res")]
@@ -323,8 +323,8 @@ public class ResourceForkTests
     [InlineData("System7/System Folder/Apple Menu Items/Recent Applications/Installer.res")]
     [InlineData("System7/System Folder/Apple Menu Items/Recent Applications/Org Plus .res")]
     [InlineData("System7/System Folder/Apple Menu Items/Recent Applications/SimpleText.res")]
-    [InlineData("System7/System Folder/Apple Menu Items/Recent Applications/StuffIt Expander? 401 Installer.res")]
-    [InlineData("System7/System Folder/Apple Menu Items/Recent Applications/StuffIt Expander?.res")]
+    [InlineData("System7/System Folder/Apple Menu Items/Recent Applications/StuffIt Expander_ 401 Installer.res")]
+    [InlineData("System7/System Folder/Apple Menu Items/Recent Applications/StuffIt Expander_.res")]
     [InlineData("System7/System Folder/Apple Menu Items/Recent Documents/About System 7.5.5 Update.res")]
     [InlineData("System7/System Folder/Apple Menu Items/Recent Documents/FontDefault.opx.res")]
     [InlineData("System7/System Folder/Apple Menu Items/Recent Documents/FontStyle_Shadow.opx.res")]
@@ -359,7 +359,7 @@ public class ResourceForkTests
     [InlineData("System7/System Folder/Extensions/About Apple Guide.res")]
     [InlineData("System7/System Folder/Extensions/Apple CD-ROM.res")]
     [InlineData("System7/System Folder/Extensions/Apple Guide.res")]
-    [InlineData("System7/System Folder/Extensions/AppleScript?.res")]
+    [InlineData("System7/System Folder/Extensions/AppleScript_.res")]
     [InlineData("System7/System Folder/Extensions/AppleShare.res")]
     [InlineData("System7/System Folder/Extensions/AppleTalk ImageWriter.res")]
     [InlineData("System7/System Folder/Extensions/Audio CD Access.res")]
@@ -2513,22 +2513,22 @@ public class ResourceForkTests
                 case "NOTI": // "System 7/System Folder/Apple Extras/Applie Script?/More Automated Tasks/About More Automated Tasks.res"
                 case "extm": // "System7/Apple Extras/AppleCD Audio Player/AppleCD Audio Player Guide.res"
                 case "pwRB": // "System7/Apple Extras/AppleCD Audio Player/AppleCD Audio Player Guide.res"
-                case ResourceForkType.WindowPosition: // "System7/Apple Extras/AppleScript?/Automated Tasks/Add Alias to Apple Menu.res"
+                case ResourceForkType.WindowPosition: // "System7/Apple Extras/AppleScript_/Automated Tasks/Add Alias to Apple Menu.res"
                 case "pcPR": // "System7/Apple Extras/AppleCD Audio Player/AppleCD Audio Player Guide.res"
                 case "pcRB": // "System7/Apple Extras/AppleCD Audio Player/AppleCD Audio Player Guide.res"
                 case "acTB": // "System7/Apple Extras/AppleCD Audio Player/AppleCD Audio Player Guide.res"
                 case "acSU": // "System7/Apple Extras/AppleCD Audio Player/AppleCD Audio Player Guide.res"
                 case "acVI": // "System7/Apple Extras/AppleCD Audio Player/AppleCD Audio Player Guide.res"
-                case "spsh": // "System7/Apple Extras/AppleScript?/Automated Tasks/Add Alias to Apple Menu.res"
-                case ResourceForkType.Script: // "System7/Apple Extras/AppleScript?/More Automated Tasks/Synchronize Folders.res"
-                case ResourceForkType.Droplet: // "System7/Apple Extras/AppleScript?/Automated Tasks/Add Alias to Apple Menu.res"
-                case ResourceForkType.Applet: // "System7/Apple Extras/AppleScript?/More Automated Tasks/Change Monitor to B&W.res"
+                case "spsh": // "System7/Apple Extras/AppleScript_/Automated Tasks/Add Alias to Apple Menu.res"
+                case ResourceForkType.Script: // "System7/Apple Extras/AppleScript_/More Automated Tasks/Synchronize Folders.res"
+                case ResourceForkType.Droplet: // "System7/Apple Extras/AppleScript_/Automated Tasks/Add Alias to Apple Menu.res"
+                case ResourceForkType.Applet: // "System7/Apple Extras/AppleScript_/More Automated Tasks/Change Monitor to B&W.res"
                 case ResourceForkType.MacProgrammersWorkshopShellResource: // "System7/System Folder/Extensions/Printer Descriptions/LaserWriter Pro 810f.res"
                 case "nbrs": // "System7/System Folder/Control Panels/Numbers.res"
                 case ResourceForkType.DatabaseExtension: // "System7/System Folder/Extensions/DAL.res"
                 case "extE": // "System7/System Folder/Extensions/ EM Extension.res"
                 case "aete": // "System7/System Folder/Extensions/Scripting Additions/Read_Write Commands.res"
-                case "shdo": // "System7/System Folder/Apple Menu Items/? Shut Down.res"
+                case "shdo": // "System7/System Folder/Apple Menu Items/_ Shut Down.res"
                 case "actb": // "System7/System Folder/Apple Menu Items/Find File.res"
                 case "lpch": // "System7/System Folder/Control Panels/PC Exchange.res"
                 case "CL1N": // "System7/System Folder/Extensions/DAL.res"
@@ -2602,7 +2602,7 @@ public class ResourceForkTests
                 case "ascd": // "System7/System Folder/Extensions/AppleShare.res"
                 case "mnrm": // "System7/System Folder/Control Panels/Memory.res"
                 case "sdsk": // "System7/System Folder/Control Panels/Startup Disk.res"
-                case "init": // "System7/System Folder/Extensions/AppleScript?.res"
+                case "init": // "System7/System Folder/Extensions/AppleScript_.res"
                 case "dflg": // "System7/System Folder/Extensions/DAL.res"
                 case "SCIC": // "System7/System Folder/Control Panels/PC Exchange.res"
                 case "cfrg": // "System7/System Folder/Extensions/StyleWriter 1200.res"
@@ -2650,10 +2650,10 @@ public class ResourceForkTests
                 case "pts#": // "System7/System Folder/Extensions/AppleShare.res"
                 case "mmry": // "System7/System Folder/Control Panels/Memory.res"
                 case "fAni": // "System7/System Folder/Finder.res"
-                case "TMP#": // "System7/Apple Extras/AppleScript?/Script Editor.res"
+                case "TMP#": // "System7/Apple Extras/AppleScript_/Script Editor.res"
                 case "scbk": // "System7/System Folder/Apple Menu Items/Scrapbook.res"
                 case "clip": // "System7/System Folder/Extensions/Clipping Extension.res"
-                case "PROC": // "System7/System Folder/Extensions/AppleScript?.res"
+                case "PROC": // "System7/System Folder/Extensions/AppleScript_.res"
                 case "ipln": // "System7/System Folder/Control Panels/MacTCP.res"
                 case "pbc2": // "System7/System Folder/Extensions/Printer Share.res"
                 case "Prfs": // "System7/System Folder/Extensions/Apple Guide.res"
@@ -2668,7 +2668,7 @@ public class ResourceForkTests
                 case "prat": // "System7/System Folder/Preferences/Macintosh Easy Open Preferences.res"
                 case "MINH": // "System7/System Folder/Extensions/AppleShare.res"
                 case "tbl ": // "System7/System Folder/Control Panels/Memory.res"
-                case "Stl#": // "System7/Apple Extras/AppleScript?/Script Editor.res"
+                case "Stl#": // "System7/Apple Extras/AppleScript_/Script Editor.res"
                 case "sbkt": // "System7/System Folder/Apple Menu Items/Scrapbook.res"
                 case "Colr": // "System7/System Folder/Apple Menu Items/Stickies.res"
                 case "iplp": // "System7/System Folder/Control Panels/MacTCP.res"
@@ -2684,7 +2684,7 @@ public class ResourceForkTests
                 case "FTyp": // "System7/System Folder/Control Panels/Extensions Manager.res" 
                 case "DFLG": // "System7/System Folder/Extensions/AppleShare.res"
                 case "gest": // "System7/System Folder/Finder.res"
-                case "Keyf": // "System7/Apple Extras/AppleScript?/Script Editor.res"
+                case "Keyf": // "System7/Apple Extras/AppleScript_/Script Editor.res"
                 case "FEIF": // "System7/System Folder/Apple Menu Items/Stickies.res"
                 case "ctrp": // "System7/System Folder/Control Panels/MacTCP.res"
                 case "WLDa": // "System7/System Folder/Extensions/Apple Guide.res"
@@ -2696,7 +2696,7 @@ public class ResourceForkTests
                 case "iNIT": // "System7/System Folder/Control Panels/Extensions Manager.res"
                 case "DATB": // "System7/System Folder/Extensions/AppleShare.res"
                 case "hcsl": // "System7/System Folder/Finder.res"
-                case "SIZe": // "System7/Apple Extras/AppleScript?/Script Editor.res"
+                case "SIZe": // "System7/Apple Extras/AppleScript_/Script Editor.res"
                 case "Pref": // "System7/System Folder/Apple Menu Items/Stickies.res"
                 case "arps": // "System7/System Folder/Control Panels/MacTCP.res"
                 case "WLDp": // "System7/System Folder/Extensions/Apple Guide.res"
@@ -2709,7 +2709,7 @@ public class ResourceForkTests
                 case "opts": // "System7/System Folder/Control Panels/Extensions Manager.res"
                 case "DATC": // "System7/System Folder/Extensions/AppleShare.res"
                 case "sirz": // "System7/System Folder/Finder.res"
-                case "HFdR": // "System7/Apple Extras/AppleScript?/Script Editor.res"
+                case "HFdR": // "System7/Apple Extras/AppleScript_/Script Editor.res"
                 case "BDat": // "System7/System Folder/Apple Menu Items/Stickies.res"
                 case "ztcp": // "System7/System Folder/Control Panels/MacTCP.res"
                 case "RSTY": // "System7/System Folder/Extensions/Apple Guide.res"
@@ -2777,8 +2777,8 @@ public class ResourceForkTests
                 case "vgrd": // "System7/System Folder/Extensions/LaserWriter 8.res"
                 case "dskp": // "System7/System Folder/Control Panels/Desktop Patterns.res"
                 case "bfim": // "System7/System Folder/System.res"
-                case "bNDL": // "System7/Apple Extras/AppleScript?/Script Editor.res"
-                case "ascr": // "System7/System Folder/Extensions/AppleScript?.res"
+                case "bNDL": // "System7/Apple Extras/AppleScript_/Script Editor.res"
+                case "ascr": // "System7/System Folder/Extensions/AppleScript_.res"
                 case "strt": // "System7/System Folder/Extensions/Apple Guide.res"
                 case ResourceForkType.CitiesList2: // "System7/System Folder/Control Panels/Map.res"
                 case "fwst": // "System7/System Folder/Control Panels/Map.res"
@@ -2827,29 +2827,29 @@ public class ResourceForkTests
                 case "acfg": // "System7/System Folder/System.res"
                 case "cpud": // "System7/System Folder/System.res"
                 case "pg&e": // "System7/System Folder/System.res"
-                case "DDid": // "System7/System Folder/Extensions/AppleScript?.res"
-                case "aspf": // "System7/System Folder/Extensions/AppleScript?.res"
-                case "ashi": // "System7/System Folder/Extensions/AppleScript?.res"
-                case "asha": // "System7/System Folder/Extensions/AppleScript?.res"
-                case "ascn": // "System7/System Folder/Extensions/AppleScript?.res"
-                case "asc2": // "System7/System Folder/Extensions/AppleScript?.res"
-                case "asc3": // "System7/System Folder/Extensions/AppleScript?.res"
-                case "asc4": // "System7/System Folder/Extensions/AppleScript?.res"
-                case "asc5": // "System7/System Folder/Extensions/AppleScript?.res"
-                case "asc6": // "System7/System Folder/Extensions/AppleScript?.res"
-                case "ccod": // "System7/System Folder/Extensions/AppleScript?.res"
-                case "DEI ": // "System7/System Folder/Extensions/AppleScript?.res"
-                case "fREF": // "System7/Apple Extras/AppleScript?/Script Editor.res"
-                case "bnDL": // "System7/Apple Extras/AppleScript?/Script Editor.res"
-                case "REXP": // "System7/Apple Extras/AppleScript?/Script Editor.res"
-                case "SCSz": // "System7/Apple Extras/AppleScript?/Script Editor.res"
-                case "ToyS": // "System7/Apple Extras/AppleScript?/Script Editor.res"
-                case "CMNU": // "System7/Apple Extras/AppleScript?/Script Editor.res"
-                case "RLIS": // "System7/Apple Extras/AppleScript?/Script Editor.res"
-                case "aedt": // "System7/Apple Extras/AppleScript?/Script Editor.res"
-                case "Lang": // "System7/Apple Extras/AppleScript?/Script Editor.res"
-                case "WITL": // "System7/Apple Extras/AppleScript?/Script Editor.res"
-                case "hVew": // "System7/Apple Extras/AppleScript?/Script Editor.res"
+                case "DDid": // "System7/System Folder/Extensions/AppleScript_.res"
+                case "aspf": // "System7/System Folder/Extensions/AppleScript_.res"
+                case "ashi": // "System7/System Folder/Extensions/AppleScript_.res"
+                case "asha": // "System7/System Folder/Extensions/AppleScript_.res"
+                case "ascn": // "System7/System Folder/Extensions/AppleScript_.res"
+                case "asc2": // "System7/System Folder/Extensions/AppleScript_.res"
+                case "asc3": // "System7/System Folder/Extensions/AppleScript_.res"
+                case "asc4": // "System7/System Folder/Extensions/AppleScript_.res"
+                case "asc5": // "System7/System Folder/Extensions/AppleScript_.res"
+                case "asc6": // "System7/System Folder/Extensions/AppleScript_.res"
+                case "ccod": // "System7/System Folder/Extensions/AppleScript_.res"
+                case "DEI ": // "System7/System Folder/Extensions/AppleScript_.res"
+                case "fREF": // "System7/Apple Extras/AppleScript_/Script Editor.res"
+                case "bnDL": // "System7/Apple Extras/AppleScript_/Script Editor.res"
+                case "REXP": // "System7/Apple Extras/AppleScript_/Script Editor.res"
+                case "SCSz": // "System7/Apple Extras/AppleScript_/Script Editor.res"
+                case "ToyS": // "System7/Apple Extras/AppleScript_/Script Editor.res"
+                case "CMNU": // "System7/Apple Extras/AppleScript_/Script Editor.res"
+                case "RLIS": // "System7/Apple Extras/AppleScript_/Script Editor.res"
+                case "aedt": // "System7/Apple Extras/AppleScript_/Script Editor.res"
+                case "Lang": // "System7/Apple Extras/AppleScript_/Script Editor.res"
+                case "WITL": // "System7/Apple Extras/AppleScript_/Script Editor.res"
+                case "hVew": // "System7/Apple Extras/AppleScript_/Script Editor.res"
                 case "time": // "System7/System Folder/Control Panels/Date & Time.res"
                 case "ZSYS": // "System3.2/HD 20 Test.res"
                 case "HDTS": // "System3.2/HD 20 Test.res"
