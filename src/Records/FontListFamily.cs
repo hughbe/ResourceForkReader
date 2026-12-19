@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -45,7 +45,7 @@ public readonly struct FontListFamily
         // Structure documented in https://github.com/fuzziqersoftware/resource_dasm/blob/master/src/SystemTemplates.cc#L1078-L1087
         int offset = 0;
 
-        Name = SpanUtilities.ReadPascalString(data[offset..], out int nameBytesRead);
+        Name = PascalString.Read(data[offset..], out int nameBytesRead);
         offset += nameBytesRead;
 
         if (offset % 2 != 0)

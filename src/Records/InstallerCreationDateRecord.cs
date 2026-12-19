@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -16,7 +16,7 @@ public readonly struct InstallerCreationDateRecord
     /// <summary>
     /// Gets the creation date.
     /// </summary>
-    public DateTime CreationDate { get; }
+    public MacTimestamp CreationDate { get; }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="InstallerCreationDateRecord"/> struct by parsing binary data.
@@ -34,8 +34,8 @@ public readonly struct InstallerCreationDateRecord
         // page 219
         int offset = 0;
 
-        CreationDate = SpanUtilities.ReadMacOSTimestamp(data.Slice(offset, 4));
-        offset += 4;
+        CreationDate = new MacTimestamp(data.Slice(offset, MacTimestamp.Size));
+        offset += MacTimestamp.Size;
 
         Debug.Assert(offset == data.Length, "Did not consume all data for Installer Creation Date Record.");
     }

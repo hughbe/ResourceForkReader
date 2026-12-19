@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -17,7 +17,7 @@ public readonly struct InstallerPackagePart
     /// <summary>
     /// Gets the package part type.
     /// </summary>
-    public String4 Type { get; }
+    public FourCharCode Type { get; }
 
     /// <summary>
     /// Gets the package part ID.
@@ -41,8 +41,8 @@ public readonly struct InstallerPackagePart
         // and https://github.com/fuzziqersoftware/resource_dasm/blob/master/src/SystemTemplates.cc#L602-L622
         int offset = 0;
 
-        Type = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        Type = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
         ID = BinaryPrimitives.ReadUInt16BigEndian(data.Slice(offset, 2));
         offset += 2;

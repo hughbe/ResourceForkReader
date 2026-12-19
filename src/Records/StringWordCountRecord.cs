@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -11,7 +11,7 @@ public readonly struct StringWordCountRecord
     /// <summary>
     /// The longest string a 'WSTR' resource holds, in characters.
     /// </summary>
-    public const int MaxLength = ushort.MaxValue;
+    public const int MaxLength = PascalString.MaxWordLength;
 
     /// <summary>
     /// The minimum size of a string word count record in bytes.
@@ -32,7 +32,7 @@ public readonly struct StringWordCountRecord
     {
         int offset = 0;
 
-        Value = SpanUtilities.ReadPascalStringWordCount(data, out var valueBytesRead);
+        Value = PascalString.Read(data, out var valueBytesRead, PascalLengthSize.Word);
         offset += valueBytesRead;
 
         Debug.Assert(offset == data.Length, "Did not consume all bytes for StringRecord.");
@@ -46,7 +46,7 @@ public readonly struct StringWordCountRecord
     /// <exception cref="ArgumentException">Thrown when the string is longer than <see cref="MaxLength"/> characters,
     /// or has a character that Mac OS Roman doesn't have.</exception>
     public static int GetByteCount(ReadOnlySpan<char> value) =>
-        SpanUtilities.GetPascalStringByteCount(value, lengthSize: 2, nameof(value));
+        PascalString.GetByteCount(value, PascalLengthSize.Word);
 
     /// <summary>
     /// Writes the data of a 'WSTR' resource that holds a string: its big-endian 2-byte length, then its characters
@@ -58,7 +58,7 @@ public readonly struct StringWordCountRecord
     /// <exception cref="ArgumentException">Thrown when the string is longer than <see cref="MaxLength"/> characters,
     /// has a character that Mac OS Roman doesn't have, or doesn't fit in the destination.</exception>
     public static int Write(ReadOnlySpan<char> value, Span<byte> destination) =>
-        SpanUtilities.WritePascalString(value, destination, lengthSize: 2, nameof(value));
+        PascalString.Write(value, destination, PascalLengthSize.Word);
 
     /// <summary>
     /// Gets the data of a 'WSTR' resource that holds a string, ready for <see cref="ResourceForkBuilder.Add"/>.
@@ -67,10 +67,5 @@ public readonly struct StringWordCountRecord
     /// <returns>The resource's data.</returns>
     /// <exception cref="ArgumentException">Thrown when the string is longer than <see cref="MaxLength"/> characters,
     /// or has a character that Mac OS Roman doesn't have.</exception>
-    public static byte[] GetBytes(ReadOnlySpan<char> value)
-    {
-        byte[] result = new byte[GetByteCount(value)];
-        Write(value, result);
-        return result;
-    }
+    public static byte[] GetBytes(ReadOnlySpan<char> value) => PascalString.GetBytes(value, PascalLengthSize.Word);
 }

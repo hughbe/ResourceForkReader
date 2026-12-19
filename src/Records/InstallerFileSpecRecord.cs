@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -17,17 +17,17 @@ public readonly struct InstallerFileSpecRecord
     /// <summary>
     /// Gets the file type.
     /// </summary>
-    public String4 FileType { get; }
+    public FourCharCode FileType { get; }
 
     /// <summary>
     /// Gets the file creator.
     /// </summary>
-    public String4 FileCreator { get; }
+    public FourCharCode FileCreator { get; }
 
     /// <summary>
-    /// Gets the file name.
+    /// Gets the creation date.
     /// </summary>
-    public DateTime CreationDate { get; }
+    public MacTimestamp CreationDate { get; }
 
     /// <summary>
     /// Gets the file flags.
@@ -54,19 +54,19 @@ public readonly struct InstallerFileSpecRecord
         // Structure documented in https://github.com/fuzziqersoftware/resource_dasm/blob/master/src/SystemTemplates.cc#L585-L601
         int offset = 0;
 
-        FileType = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        FileType = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
-        FileCreator = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        FileCreator = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
-        CreationDate = SpanUtilities.ReadMacOSTimestamp(data.Slice(offset, 4));
-        offset += 4;
+        CreationDate = new MacTimestamp(data.Slice(offset, MacTimestamp.Size));
+        offset += MacTimestamp.Size;
 
         Flags = (InstallerFileSpecRecordFlags)BinaryPrimitives.ReadUInt16BigEndian(data.Slice(offset, 2));
         offset += 2;
 
-        FileName = SpanUtilities.ReadPascalString(data[offset..], out var fileNameBytesRead);
+        FileName = PascalString.Read(data[offset..], out var fileNameBytesRead);
         offset += fileNameBytesRead;
 
         if (offset < data.Length && offset % 2 != 0)

@@ -67,7 +67,7 @@ foreach (var (type, entries) in resourceFork.Map.Types)
 - `ResourceFork(Stream stream)`: Parses a resource fork from a seekable, readable stream, starting at its current position. The map is read into memory, so names are read without going back to the stream.
 - `Header`: Gets the `ResourceForkHeader` (offsets and lengths for data/map sections).
 - `Map`: Gets the `ResourceForkMap` (resource types, entries, and structure).
-- `TryGetResource(String4 type, short id, out ResourceListEntry entry)`: Finds the first resource with a type and ID, as the Resource Manager does.
+- `TryGetResource(FourCharCode type, short id, out ResourceListEntry entry)`: Finds the first resource with a type and ID, as the Resource Manager does.
 - `GetResourceData(ResourceListEntry entry)`: Returns the resource data as a byte array.
 - `GetResourceData(ResourceListEntry entry, Stream output)`: Writes resource data to a stream.
 - `GetResourceDataLength(ResourceListEntry entry)`: Returns the length of the resource data.
@@ -82,12 +82,12 @@ Reading a resource's data or name checks that it lies inside the fork's data or 
 
 ### ResourceForkMap
 
-- `Types`: `OrderedDictionary<String4, List<ResourceListEntry>>` mapping 4-char type codes (e.g., "CODE", "STR#") to resource entries, in the order the map lists them. A type the map lists twice has the entries of both. `String4` implicitly converts to/from `string`.
+- `Types`: `OrderedDictionary<FourCharCode, List<ResourceListEntry>>` mapping 4-char type codes (e.g., "CODE", "STR#") to resource entries, in the order the map lists them. A type the map lists twice has the entries of both. `FourCharCode` implicitly converts to and from a `string` of four characters.
 - `ResourceTypeCount`: The number of resource types minus 1, as the map stores it; `ResourceForkMap.NoTypes` (0xFFFF) when there are none.
 
 ### ResourceTypeListItem
 
-- `Type`: 4-character resource type code (`String4`).
+- `Type`: 4-character resource type code (`FourCharCode`).
 - `ResourceCount`: Number of resources of this type minus 1.
 - `ResourceListOffset`: Offset to the list of resources of this type.
 
@@ -104,21 +104,20 @@ Reading a resource's data or name checks that it lies inside the fork's data or 
 
 - `ResourceForkBuilder()`: An empty fork.
 - `ResourceForkBuilder(ResourceFork fork)`: A copy of a fork's resources, system data, application data and map attributes.
-- `Add(String4 type, short id, ReadOnlyMemory<byte> data, string? name, ResourceAttributes attributes)`: Adds a resource, after the others of its type. Throws if there is already a resource with that type and ID.
-- `TryGetResource(String4 type, short id, out ResourceForkBuilderEntry? resource)`, `GetResources(String4 type)`, `Resources`, `Types`, `Count`: Find resources.
-- `Remove(String4 type, short id)`: Removes a resource, and its type when it was the last of that type.
+- `Add(FourCharCode type, short id, ReadOnlyMemory<byte> data, string? name, ResourceAttributes attributes)`: Adds a resource, after the others of its type. Throws if there is already a resource with that type and ID.
+- `TryGetResource(FourCharCode type, short id, out ResourceForkBuilderEntry? resource)`, `GetResources(FourCharCode type)`, `Resources`, `Types`, `Count`: Find resources.
+- `Remove(FourCharCode type, short id)`: Removes a resource, and its type when it was the last of that type.
 - `SystemData`, `ApplicationData`, `MapAttributes`: The bytes between the header and the data, and the map's attributes.
 - `ToArray()`, `WriteTo(Stream stream)`, `WriteTo(Span<byte> destination)`, `GetLength()`: Write the fork.
 
 A `ResourceForkBuilderEntry` has the resource's `Type` and `ID`, and `Name`, `Attributes` and `Data`, which can be changed. A name is at most 255 bytes of Mac OS Roman; `null` means no name, which is not the same as an empty name.
 
-### String4
+### Types from MacTypes
 
-A zero-allocation inline array struct for 4-byte resource type codes (e.g., `CODE`, `STR#`).
-
-- Implicit conversion to and from `string` for convenient dictionary lookups and switch statements. Characters are encoded as Mac OS Roman, so a type such as `\x1fN•t` converts both ways.
-- Efficient equality and hashing via raw integer comparison.
-- Used throughout the library for resource type codes, creator codes, and other 4-byte identifiers.
+Resource types, file types and creators are `FourCharCode` values, and records give 4-byte dates as `MacTimestamp`
+values, whose `ToDateTime()` is the local time the Mac stored, of `DateTimeKind.Unspecified`. Both types come from the
+[MacTypes](https://github.com/hughbe/MacTypes) package, which the library depends on. A `FourCharCode` always has four
+characters, so `"STR "` needs its trailing space, and a code with NUL bytes keeps them in its string.
 
 ### ResourceAttributes (enum)
 
@@ -169,12 +168,12 @@ A fork read and written again with nothing changed has the same resources, names
 
 ### Working with String Resources
 
-Resource type keys use the `String4` struct, which implicitly converts to and from `string`:
+Resource type keys are `FourCharCode` values, which implicitly convert to and from `string`:
 
 ```csharp
 using ResourceForkReader.Records;
 
-// String4 supports implicit conversion from string literals
+// A string literal of four characters converts to a FourCharCode
 var strEntries = resourceFork.Map.Types["STR "];
 foreach (var entry in strEntries)
 {
@@ -250,6 +249,9 @@ dotnet run --project dumper -- extract MyResourceFile.res -o output
 # Extract only 'snd ' resources (dry run)
 dotnet run --project dumper -- extract MyResourceFile.res -t "snd " --dry-run
 ```
+
+The dumper shows a control character in a resource type, such as a NUL, as an escape such as `\x00`, and `-t` takes a
+type in that form too.
 
 ---
 

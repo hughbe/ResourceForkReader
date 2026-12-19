@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -15,9 +15,9 @@ public readonly struct InstallerCommentRecord
     public const int MinSize = 11;
 
     /// <summary>
-    /// Gets the creation date.
+    /// Gets the release date.
     /// </summary>
-    public DateTime ReleaseDate { get; }
+    public MacTimestamp ReleaseDate { get; }
 
     /// <summary>
     /// Gets the version number.
@@ -51,8 +51,8 @@ public readonly struct InstallerCommentRecord
         // and https://github.com/fuzziqersoftware/resource_dasm/blob/master/src/SystemTemplates.cc#L528-L533
         int offset = 0;
 
-        ReleaseDate = SpanUtilities.ReadMacOSTimestamp(data.Slice(offset, 4));
-        offset += 4;
+        ReleaseDate = new MacTimestamp(data.Slice(offset, MacTimestamp.Size));
+        offset += MacTimestamp.Size;
 
         Version = BinaryPrimitives.ReadUInt32BigEndian(data.Slice(offset, 4));
         offset += 4;
@@ -60,7 +60,7 @@ public readonly struct InstallerCommentRecord
         IconResourceID = BinaryPrimitives.ReadInt16BigEndian(data.Slice(offset, 2));
         offset += 2;
 
-        Comment = SpanUtilities.ReadPascalString(data[offset..], out var commentBytesRead);
+        Comment = PascalString.Read(data[offset..], out var commentBytesRead);
         offset += commentBytesRead;
 
         if (offset % 2 != 0)

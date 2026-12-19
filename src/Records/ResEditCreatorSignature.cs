@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -44,7 +44,7 @@ public readonly struct ResEditCreatorSignatureRecord
         byte stringLength = data[0];
         if (1 + stringLength == data.Length)
         {
-            Signature = SpanUtilities.ReadPascalString(data[offset..], out var signatureBytesRead);
+            Signature = PascalString.Read(data[offset..], out var signatureBytesRead);
             RawData = null;
             offset += signatureBytesRead;
         }

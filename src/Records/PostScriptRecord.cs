@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -59,7 +59,7 @@ public readonly struct PostScriptRecord
                 break;
             }
 
-            commands.Add(SpanUtilities.ReadPascalString(data[offset..], out var commandBytesRead));
+            commands.Add(PascalString.Read(data[offset..], out var commandBytesRead));
             offset += commandBytesRead;
 
             if (offset < data.Length && offset % 2 != 0)

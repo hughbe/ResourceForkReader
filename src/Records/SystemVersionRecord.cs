@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -54,7 +54,7 @@ public readonly struct SystemVersionRecord
         }
         else
         {
-            Version = SpanUtilities.ReadPascalString(data, out var versionBytesRead);
+            Version = PascalString.Read(data, out var versionBytesRead);
             RawData = null;
             offset += versionBytesRead;
         }

@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -210,7 +210,7 @@ public readonly struct LongDateFormatExtendedRecord
             var names = new List<string>(count);
             for (int i = 0; i < count; i++)
             {
-                string name = SpanUtilities.ReadPascalString(tableData[tableDataOffset..], out var nameBytesRead);
+                string name = PascalString.Read(tableData[tableDataOffset..], out var nameBytesRead);
                 names.Add(name);
                 tableDataOffset += nameBytesRead;
             }

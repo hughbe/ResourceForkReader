@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -11,7 +11,7 @@ public readonly struct TitleListRecord
     /// <summary>
     /// Gets the list of title types.
     /// </summary>
-    public List<String4> Types { get; }
+    public List<FourCharCode> Types { get; }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="TitleListRecord"/> struct.
@@ -29,11 +29,11 @@ public readonly struct TitleListRecord
         int offset = 0;
 
         var count = data.Length / 4;
-        var types = new List<String4>(count);
+        var types = new List<FourCharCode>(count);
         for (int i = 0; i < count; i++)
         {
-            types.Add(new String4(data.Slice(offset, String4.Size)));
-            offset += String4.Size;
+            types.Add(new FourCharCode(data.Slice(offset, FourCharCode.Size)));
+            offset += FourCharCode.Size;
         }
 
         Types = types;

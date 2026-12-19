@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -22,7 +22,7 @@ public readonly struct HelpWindowComponent
     /// <summary>
     /// Gets the resource type of this Help Window Component.
     /// </summary>
-    public String4 ResourceType { get; }
+    public FourCharCode ResourceType { get; }
 
     /// <summary>
     /// Gets the length of the comparison string or window kind.
@@ -55,8 +55,8 @@ public readonly struct HelpWindowComponent
         offset += 2;
 
         // ype of associated resource. A resource type; either 'hrct' or 'hdlg'.
-        ResourceType = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        ResourceType = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
         // Length of comparison string—or a windowKind value. If the
         // integer in this element is positive, this is the number of
@@ -79,7 +79,7 @@ public readonly struct HelpWindowComponent
                 throw new ArgumentException("Data is too short for the specified string length.", nameof(data));
             }
 
-            WindowTitleString = SpanUtilities.ReadPascalString(data[offset..], out var windowTitleStringBytesRead);
+            WindowTitleString = PascalString.Read(data[offset..], out var windowTitleStringBytesRead);
             offset += windowTitleStringBytesRead;
         }
         else

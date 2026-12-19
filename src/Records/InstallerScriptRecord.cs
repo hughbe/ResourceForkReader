@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -70,7 +70,7 @@ public readonly struct InstallerScriptRecord
         Flags = BinaryPrimitives.ReadUInt16BigEndian(data.Slice(offset, 2));
         offset += 2;
 
-        Name = SpanUtilities.ReadPascalString(data[offset..], out var nameBytesRead);
+        Name = PascalString.Read(data[offset..], out var nameBytesRead);
         offset += nameBytesRead;
 
         if (offset % 2 != 0)
@@ -79,7 +79,7 @@ public readonly struct InstallerScriptRecord
             offset++;
         }
 
-        HelpString = SpanUtilities.ReadPascalStringWordCount(data[offset..], out var bytesRead);
+        HelpString = PascalString.Read(data[offset..], out var bytesRead, PascalLengthSize.Word);
         offset += bytesRead;
 
         if (offset % 2 != 0)

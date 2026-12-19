@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -78,7 +78,7 @@ public readonly struct InstallerPackageRecord
         PackageSize = BinaryPrimitives.ReadUInt32BigEndian(data.Slice(offset, 4));
         offset += 4;
 
-        PackageName = SpanUtilities.ReadPascalString(data[offset..], out var packageNameBytesRead);
+        PackageName = PascalString.Read(data[offset..], out var packageNameBytesRead);
         offset += packageNameBytesRead;
 
         if (offset % 2 != 0)

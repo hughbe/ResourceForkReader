@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -22,7 +22,7 @@ public readonly struct TypeList
     /// <summary>
     /// Gets the list of resource types.
     /// </summary>
-    public List<String4> Types { get; }
+    public List<FourCharCode> Types { get; }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="TypeList"/> struct by parsing binary data.
@@ -47,11 +47,11 @@ public readonly struct TypeList
             throw new ArgumentException($"Data must be at least {offset + NumberOfTypes * 4} bytes long to contain all types.", nameof(data));
         }
 
-        var types = new List<String4>(NumberOfTypes);
+        var types = new List<FourCharCode>(NumberOfTypes);
         for (int i = 0; i < NumberOfTypes; i++)
         {
-            types.Add(new String4(data.Slice(offset, String4.Size)));
-            offset += String4.Size;
+            types.Add(new FourCharCode(data.Slice(offset, FourCharCode.Size)));
+            offset += FourCharCode.Size;
         }
 
         Types = types;

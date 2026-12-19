@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -33,7 +33,7 @@ public readonly struct PsapRecord
         // Structure documented in https://developer.apple.com/library/archive/documentation/mac/pdf/ResEditReference.pdf
         // But meaning unknown.
         int offset = 0;
-        Value = SpanUtilities.ReadPascalString(data, out var bytesRead);
+        Value = PascalString.Read(data, out var bytesRead);
         offset += bytesRead;
 
         Debug.Assert(offset == data.Length, "Did not consume all data for Psap Record.");

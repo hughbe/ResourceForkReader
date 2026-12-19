@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -17,17 +17,17 @@ public readonly struct ComponentDescription
     /// <summary>
     /// Type of the component (4-character code).
     /// </summary>
-    public String4 Type { get; }
+    public FourCharCode Type { get; }
 
     /// <summary>
     /// Subtype of the component (4-character code).
     /// </summary>
-    public String4 SubType { get; }
+    public FourCharCode SubType { get; }
 
     /// <summary>
     /// Manufacturer of the component (4-character code).
     /// </summary>
-    public String4 Manufacturer { get; }
+    public FourCharCode Manufacturer { get; }
 
     /// <summary>
     /// Flags for the component.
@@ -66,8 +66,8 @@ public readonly struct ComponentDescription
         // QuickTime components supplied by Apple. You can define your
         // own component type code as long as you register it with Apple’s
         // Component Registry Group.
-        Type = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        Type = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
         // A four-character code that identifies the subtype of the component.
         // Different subtypes of a component type may support additional
@@ -81,8 +81,8 @@ public readonly struct ComponentDescription
         // restrictions on the content you assign to this field. If no additional
         // information is appropriate for your component type, you may set
         // the componentSubType field to 0.
-        SubType = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        SubType = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
         // A four-character code that identifies the manufacturer of the
         // component. This field allows for further differentiation between
@@ -94,8 +94,8 @@ public readonly struct ComponentDescription
         // component. You obtain your manufacturer code, which can be the
         // same as your application signature, from Apple’s Component
         // Registry Group.
-        Manufacturer = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        Manufacturer = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
         // A 32-bit field that provides additional information about a particular
         // component.

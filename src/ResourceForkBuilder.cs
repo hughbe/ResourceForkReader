@@ -1,7 +1,7 @@
 using System.Buffers;
 using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader;
 
@@ -31,7 +31,7 @@ public sealed class ResourceForkBuilder
     private const int TypeListOffset = ResourceForkMapHeader.Size;
     private const int TypeListHeaderSize = 2;
 
-    private readonly OrderedDictionary<String4, List<ResourceForkBuilderEntry>> _types = [];
+    private readonly OrderedDictionary<FourCharCode, List<ResourceForkBuilderEntry>> _types = [];
 
     // The data of resources added after the fork was read goes after the fork's own data, in the order they were added.
     private long _nextDataOrder = 1L << 32;
@@ -123,7 +123,7 @@ public sealed class ResourceForkBuilder
     /// <summary>
     /// Gets the resource types, in the order the map will list them.
     /// </summary>
-    public IEnumerable<String4> Types => _types.Keys;
+    public IEnumerable<FourCharCode> Types => _types.Keys;
 
     /// <summary>
     /// Gets every resource, in the order the map will list them.
@@ -147,7 +147,7 @@ public sealed class ResourceForkBuilder
     /// </summary>
     /// <param name="type">The resource type.</param>
     /// <returns>The resources; empty when there are none of this type.</returns>
-    public IReadOnlyList<ResourceForkBuilderEntry> GetResources(String4 type)
+    public IReadOnlyList<ResourceForkBuilderEntry> GetResources(FourCharCode type)
         => _types.TryGetValue(type, out var resources) ? resources : [];
 
     /// <summary>
@@ -157,7 +157,7 @@ public sealed class ResourceForkBuilder
     /// <param name="id">The resource ID.</param>
     /// <param name="resource">The resource, if there is one.</param>
     /// <returns><see langword="true"/> if there is such a resource; otherwise, <see langword="false"/>.</returns>
-    public bool TryGetResource(String4 type, short id, [NotNullWhen(true)] out ResourceForkBuilderEntry? resource)
+    public bool TryGetResource(FourCharCode type, short id, [NotNullWhen(true)] out ResourceForkBuilderEntry? resource)
     {
         if (_types.TryGetValue(type, out var resources))
         {
@@ -187,7 +187,7 @@ public sealed class ResourceForkBuilder
     /// <returns>The new resource.</returns>
     /// <exception cref="ArgumentException">Thrown when there is already a resource with this type and ID, or the name
     /// is not valid.</exception>
-    public ResourceForkBuilderEntry Add(String4 type, short id, ReadOnlyMemory<byte> data, string? name = null, ResourceAttributes attributes = ResourceAttributes.None)
+    public ResourceForkBuilderEntry Add(FourCharCode type, short id, ReadOnlyMemory<byte> data, string? name = null, ResourceAttributes attributes = ResourceAttributes.None)
     {
         if (TryGetResource(type, id, out _))
         {
@@ -212,7 +212,7 @@ public sealed class ResourceForkBuilder
     /// <param name="type">The resource type.</param>
     /// <param name="id">The resource ID.</param>
     /// <returns><see langword="true"/> if a resource was removed; otherwise, <see langword="false"/>.</returns>
-    public bool Remove(String4 type, short id)
+    public bool Remove(FourCharCode type, short id)
     {
         if (!_types.TryGetValue(type, out var resources))
         {
@@ -459,7 +459,7 @@ public sealed class ResourceForkBuilder
         int name = 0;
         foreach (var (type, resources) in _types)
         {
-            type.AsReadOnlySpan().CopyTo(typeList[item..]);
+            type.WriteTo(typeList[item..]);
             BinaryPrimitives.WriteUInt16BigEndian(typeList[(item + 4)..], (ushort)(resources.Count - 1));
             BinaryPrimitives.WriteUInt16BigEndian(typeList[(item + 6)..], (ushort)reference);
             item += ResourceTypeListItem.Size;

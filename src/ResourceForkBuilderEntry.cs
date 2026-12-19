@@ -1,5 +1,5 @@
 using MacOSRoman;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader;
 
@@ -16,7 +16,7 @@ public sealed class ResourceForkBuilderEntry
     private ReadOnlyMemory<byte> _data;
     private byte[]? _name;
 
-    internal ResourceForkBuilderEntry(String4 type, short id, ReadOnlyMemory<byte> data, byte[]? name, ResourceAttributes attributes, long dataOrder, int sourceOffset)
+    internal ResourceForkBuilderEntry(FourCharCode type, short id, ReadOnlyMemory<byte> data, byte[]? name, ResourceAttributes attributes, long dataOrder, int sourceOffset)
     {
         Type = type;
         ID = id;
@@ -30,7 +30,7 @@ public sealed class ResourceForkBuilderEntry
     /// <summary>
     /// Gets the resource's type.
     /// </summary>
-    public String4 Type { get; }
+    public FourCharCode Type { get; }
 
     /// <summary>
     /// Gets the resource's ID.

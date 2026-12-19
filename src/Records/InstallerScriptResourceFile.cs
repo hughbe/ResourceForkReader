@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -22,17 +22,17 @@ public readonly struct InstallerScriptResourceFile
     /// <summary>
     /// Gets the type.
     /// </summary>
-    public String4 Type { get; }
+    public FourCharCode Type { get; }
 
     /// <summary>
     /// Gets the creator.
     /// </summary>
-    public String4 Creator { get; }
+    public FourCharCode Creator { get; }
 
     /// <summary>
     /// Gets the creation date.
     /// </summary>
-    public DateTime CreationDate { get; }
+    public MacTimestamp CreationDate { get; }
 
     /// <summary>
     /// Gets the handle.
@@ -83,14 +83,14 @@ public readonly struct InstallerScriptResourceFile
         FileSpecResourceID = BinaryPrimitives.ReadInt16BigEndian(data.Slice(offset, 2));
         offset += 2;
 
-        Type = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        Type = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
-        Creator = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        Creator = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
-        CreationDate = SpanUtilities.ReadMacOSTimestamp(data.Slice(offset, 4));
-        offset += 4;
+        CreationDate = new MacTimestamp(data.Slice(offset, MacTimestamp.Size));
+        offset += MacTimestamp.Size;
 
         Handle = BinaryPrimitives.ReadUInt32BigEndian(data.Slice(offset, 4));
         offset += 4;
@@ -101,7 +101,7 @@ public readonly struct InstallerScriptResourceFile
         AddSize = BinaryPrimitives.ReadUInt32BigEndian(data.Slice(offset, 4));
         offset += 4;
 
-        Name = SpanUtilities.ReadPascalString(data[offset..], out var nameBytesRead);
+        Name = PascalString.Read(data[offset..], out var nameBytesRead);
         offset += nameBytesRead;
 
         if (offset % 2 != 0)

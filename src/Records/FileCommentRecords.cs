@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -26,7 +26,7 @@ public struct FileCommentRecord
     {
         int offset = 0;
 
-        Comment = SpanUtilities.ReadPascalString(data, out var commentBytesRead);
+        Comment = PascalString.Read(data, out var commentBytesRead);
         offset += commentBytesRead;
 
         Debug.Assert(offset == data.Length, "Did not consume all data for FileCommentRecord.");

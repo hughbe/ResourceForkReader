@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -86,7 +86,7 @@ public readonly struct UntokenTable
                 throw new ArgumentException("Invalid Untoken Table: token offset is out of bounds.", nameof(data));
             }
 
-            tokens[i] = SpanUtilities.ReadPascalString(data[tokenOffset..], out _);
+            tokens[i] = PascalString.Read(data[tokenOffset..], out _);
         }
 
         Tokens = tokens;

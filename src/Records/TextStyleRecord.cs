@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -54,7 +54,7 @@ public readonly struct TextStyleRecord
         // TextColor = new ColorRGB(data.Slice(offset, ColorRGB.Size));
         // offset += ColorRGB.Size;
 
-        FontName = SpanUtilities.ReadPascalString(data[offset..], out int bytesRead);
+        FontName = PascalString.Read(data[offset..], out int bytesRead);
         offset += bytesRead;
 
         Debug.Assert(offset == data.Length, "Did not consume all bytes for TextStyleRecord.");

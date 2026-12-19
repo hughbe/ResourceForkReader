@@ -13,6 +13,9 @@ public readonly struct NumericFormatRecord
     /// </summary>
     public const int Size = 32;
 
+    // The size of the morning and evening strings: four characters, padded with NULs.
+    private const int PaddedStringSize = 4;
+
     /// <summary>
     /// Gets the decimal separator character.
     /// </summary>
@@ -74,14 +77,14 @@ public readonly struct NumericFormatRecord
     public TimeFormatFlags TimeFormatFlags { get; }
 
     /// <summary>
-    /// Gets the AM string.
+    /// Gets the AM string, up to the first NUL.
     /// </summary>
-    public String4 AMString { get; }
+    public string AMString { get; }
 
     /// <summary>
-    /// Gets the PM string.
+    /// Gets the PM string, up to the first NUL.
     /// </summary>
-    public String4 PMString { get; }
+    public string PMString { get; }
 
     /// <summary>
     /// Gets the time separator character.
@@ -89,14 +92,14 @@ public readonly struct NumericFormatRecord
     public byte TimeSeparator { get; }
 
     /// <summary>
-    /// Gets the 24-hour morning string.
+    /// Gets the 24-hour morning string, up to the first NUL.
     /// </summary>
-    public String4 TwentyFourHourMorningString { get; }
+    public string TwentyFourHourMorningString { get; }
 
     /// <summary>
-    /// Gets the 24-hour evening string.
+    /// Gets the 24-hour evening string, up to the first NUL.
     /// </summary>
-    public String4 TwentyFourHourEveningString { get; }
+    public string TwentyFourHourEveningString { get; }
 
     /// <summary>
     /// Gets the unit of measure.
@@ -236,14 +239,14 @@ public readonly struct NumericFormatRecord
         // Part of the time format definition. A string of up to 4 bytes to
         // follow the time to indicate morning (for example, “ AM”).
         // Typically, the string includes a leading space.
-        AMString = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        AMString = SpanUtilities.ReadNulPaddedString(data.Slice(offset, PaddedStringSize));
+        offset += PaddedStringSize;
 
         // Part of the time format definition. A string of up to 4 bytes
         // to follow the time to indicate evening (for example, “ PM”).
         // Typically, the string includes a leading space.
-        PMString = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        PMString = SpanUtilities.ReadNulPaddedString(data.Slice(offset, PaddedStringSize));
+        offset += PaddedStringSize;
 
         // Part of the time format definition. The 1-byte character that
         // is the time separator (for example, the colon).
@@ -253,16 +256,16 @@ public readonly struct NumericFormatRecord
         // Part of the time format definition. A trailing string of up to
         // 4 bytes for the morning part of the 24-hour cycle. For example,
         // the German string “uhr” can be stored here.
-        TwentyFourHourMorningString = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        TwentyFourHourMorningString = SpanUtilities.ReadNulPaddedString(data.Slice(offset, PaddedStringSize));
+        offset += PaddedStringSize;
 
         // Part of the time format definition. A trailing string of up to 4
         // bytes for the evening part of the 24-hour cycle. Typically, this
         // string duplicates the string contained in time1Suff through
         // time4Suff. For example, the German string “uhr” can be stored
         // here.
-        TwentyFourHourEveningString = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        TwentyFourHourEveningString = SpanUtilities.ReadNulPaddedString(data.Slice(offset, PaddedStringSize));
+        offset += PaddedStringSize;
 
         // The unit-of-measure definition. Indicates whether to use the
         // metric system. If 255, the metric system is used; if 0, metric
