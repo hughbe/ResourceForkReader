@@ -7,7 +7,7 @@ namespace ResourceForkReader;
 /// <summary>
 /// Represents a resource type entry in the resource type list.
 /// </summary>
-public struct ResourceTypeListItem
+public readonly struct ResourceTypeListItem
 {
     /// <summary>
     /// The size of a resource type list item in bytes.

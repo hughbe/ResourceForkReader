@@ -3,6 +3,7 @@ using Spectre.Console.Cli;
 using System.ComponentModel;
 using System.Text.RegularExpressions;
 using ResourceForkReader;
+using ResourceForkReader.Utilities;
 
 public sealed class Program
 {
@@ -141,18 +142,16 @@ sealed class ListCommand : AsyncCommand<ListSettings>
             filterRegex = new Regex(pattern, RegexOptions.IgnoreCase);
         }
 
-        var types = fork.Map.Types;
+        IEnumerable<KeyValuePair<String4, List<ResourceListEntry>>> types = fork.Map.Types;
         if (!string.IsNullOrEmpty(settings.Type))
         {
-            types = types
-                .Where(kvp => kvp.Key.ToString() == settings.Type)
-                .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
+            types = types.Where(kvp => kvp.Key.ToString() == settings.Type).ToList();
         }
 
         var totalTypes = fork.Map.Types.Count;
         var totalResources = fork.Map.Types.Values.Sum(e => e.Count);
-        var filteredTypes = types.Count;
-        var filteredResources = types.Values.Sum(e => e.Count);
+        var filteredTypes = types.Count();
+        var filteredResources = types.Sum(kvp => kvp.Value.Count);
 
         if (filteredTypes != totalTypes)
         {
@@ -423,12 +422,10 @@ sealed class ExtractCommand : AsyncCommand<ExtractSettings>
             filterRegex = new Regex(pattern, RegexOptions.IgnoreCase);
         }
 
-        var types = fork.Map.Types;
+        IEnumerable<KeyValuePair<String4, List<ResourceListEntry>>> types = fork.Map.Types;
         if (!string.IsNullOrEmpty(settings.Type))
         {
-            types = types
-                .Where(kvp => kvp.Key.ToString() == settings.Type)
-                .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
+            types = types.Where(kvp => kvp.Key.ToString() == settings.Type).ToList();
         }
 
         int totalFiles = 0;

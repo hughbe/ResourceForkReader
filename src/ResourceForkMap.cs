@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.Diagnostics;
 using ResourceForkReader.Utilities;
 
 namespace ResourceForkReader;
@@ -7,12 +6,17 @@ namespace ResourceForkReader;
 /// <summary>
 /// Represents the resource map section of a resource fork, containing resource types and entries.
 /// </summary>
-public struct ResourceForkMap
+public readonly struct ResourceForkMap
 {
     /// <summary>
     /// The minimum size of a resource fork map in bytes.
     /// </summary>
-    public const int MinSize = 28;
+    public const int MinSize = ResourceForkMapHeader.Size;
+
+    /// <summary>
+    /// The value of <see cref="ResourceTypeCount"/> in a map that has no resource types.
+    /// </summary>
+    public const ushort NoTypes = 0xFFFF;
 
     /// <summary>
     /// Gets the header of the resource fork map.
@@ -20,19 +24,21 @@ public struct ResourceForkMap
     public ResourceForkMapHeader Header { get; }
 
     /// <summary>
-    /// Gets the number of resource types in the map.
+    /// Gets the number of resource types in the map minus 1, as the map stores it: <see cref="NoTypes"/> when the map
+    /// has no types.
     /// </summary>
     public ushort ResourceTypeCount { get; }
 
     /// <summary>
-    /// Gets a dictionary mapping 4-character resource type codes to lists of resource entries.
+    /// Gets each resource type's entries, with the types and each type's entries in the order the map lists them. A
+    /// type the map lists twice has the entries of both.
     /// </summary>
-    public Dictionary<String4, List<ResourceListEntry>> Types { get; }
+    public OrderedDictionary<String4, List<ResourceListEntry>> Types { get; }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ResourceForkMap"/> struct by parsing binary data.
     /// </summary>
-    /// <param name="data">A span containing the resource map data (minimum 28 bytes).</param>
+    /// <param name="data">A span containing the resource map data (at least <see cref="MinSize"/> bytes).</param>
     /// <exception cref="ArgumentException">Thrown when data is too short or contains invalid offsets.</exception>
     public ResourceForkMap(ReadOnlySpan<byte> data)
     {
@@ -41,72 +47,46 @@ public struct ResourceForkMap
             throw new ArgumentException($"Data must be at least {MinSize} bytes long.", nameof(data));
         }
 
-        int offset = 0;
+        Header = new ResourceForkMapHeader(data[..ResourceForkMapHeader.Size]);
 
-        Header = new ResourceForkMapHeader(data.Slice(offset, ResourceForkMapHeader.Size));
-        offset += ResourceForkMapHeader.Size;
-
-        Debug.Assert(offset == ResourceForkMapHeader.Size, "Did not consume all data for ResourceForkMap header.");
-
-        // Move to the resource type list.
-        if (Header.ResourceTypeListOffset + 2 > data.Length)
+        // The type list starts with the number of types minus 1. Inside Macintosh counts this word as part of the
+        // map header, but the type list offset points to it.
+        int typeList = Header.ResourceTypeListOffset;
+        if (typeList + 2 > data.Length)
         {
             throw new ArgumentException("Resource type list offset is out of bounds.", nameof(data));
         }
 
-        offset = Header.ResourceTypeListOffset;
-
-        // The documentation incorrectly states that this is part of the
-        // header when it is actually part of the list.
-        // Number of types in the map minus 1
-        ResourceTypeCount = BinaryPrimitives.ReadUInt16BigEndian(data[offset..]);
-        offset += 2;
-
-        if (ResourceTypeCount == 0xFFFF)
+        ResourceTypeCount = BinaryPrimitives.ReadUInt16BigEndian(data[typeList..]);
+        int typeCount = ResourceTypeCount == NoTypes ? 0 : ResourceTypeCount + 1;
+        if (typeList + 2 + typeCount * ResourceTypeListItem.Size > data.Length)
         {
-            // No resource types defined.
-            Types = [];
+            throw new ArgumentException("Resource type list extends beyond the end of the map data.", nameof(data));
         }
-        else
+
+        var types = new OrderedDictionary<String4, List<ResourceListEntry>>(typeCount);
+        for (int i = 0; i < typeCount; i++)
         {
-            // Read the resource types and the entries.
-            var types = new Dictionary<String4, List<ResourceListEntry>>(ResourceTypeCount + 1);
-            for (int i = 0; i < ResourceTypeCount + 1; i++)
+            var item = new ResourceTypeListItem(data.Slice(typeList + 2 + i * ResourceTypeListItem.Size, ResourceTypeListItem.Size));
+            int references = typeList + item.ResourceListOffset;
+            int entryCount = item.ResourceCount + 1;
+            if (references + entryCount * ResourceListEntry.Size > data.Length)
             {
-                if (offset + ResourceTypeListItem.Size > data.Length)
-                {
-                    throw new ArgumentException("Resource type list extends beyond the end of the map data.", nameof(data));
-                }
-
-                var resourceType = new ResourceTypeListItem(data.Slice(offset, ResourceTypeListItem.Size));
-                offset += ResourceTypeListItem.Size;
-
-                var resourceListOffset = Header.ResourceTypeListOffset + resourceType.ResourceListOffset;
-                if (resourceListOffset >= data.Length)
-                {
-                    throw new ArgumentException("Resource list offset is out of bounds.", nameof(data));
-                }
-
-                int entryCount = resourceType.ResourceCount + 1;
-                var entries = new List<ResourceListEntry>(entryCount);
-                for (int j = 0; j < entryCount; j++)
-                {
-                    if (resourceListOffset + ResourceListEntry.Size > data.Length)
-                    {
-                        throw new ArgumentException("Resource list entry extends beyond the end of the map data.", nameof(data));
-                    }
-
-                    var entry = new ResourceListEntry(data.Slice(resourceListOffset, ResourceListEntry.Size));
-                    resourceListOffset += ResourceListEntry.Size;
-                    entries.Add(entry);
-                }
-
-                types[resourceType.Type] = entries;
+                throw new ArgumentException("Resource list extends beyond the end of the map data.", nameof(data));
             }
 
-            Types = types;
+            if (!types.TryGetValue(item.Type, out var entries))
+            {
+                entries = new List<ResourceListEntry>(entryCount);
+                types.Add(item.Type, entries);
+            }
+
+            for (int j = 0; j < entryCount; j++)
+            {
+                entries.Add(new ResourceListEntry(data.Slice(references + j * ResourceListEntry.Size, ResourceListEntry.Size)));
+            }
         }
 
-        Debug.Assert(offset <= data.Length, "Did not consume all data for ResourceForkMap.");
+        Types = types;
     }
 }
