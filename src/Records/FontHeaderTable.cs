@@ -45,14 +45,26 @@ public readonly struct FontHeaderTable
     public ushort UnitsPerEm { get; }
 
     /// <summary>
-    /// Gets the creation date.
+    /// Gets the creation date as stored: a signed count of seconds since midnight, January 1, 1904, UTC.
     /// </summary>
-    public DateTime CreationDate { get; }
+    public long CreationDateValue { get; }
 
     /// <summary>
-    /// Gets the modification date.
+    /// Gets the creation date in UTC, or <see langword="null"/> when <see cref="CreationDateValue"/> is outside the
+    /// range of <see cref="DateTime"/>.
     /// </summary>
-    public DateTime ModificationDate { get; }
+    public DateTime? CreationDate => ToDateTime(CreationDateValue);
+
+    /// <summary>
+    /// Gets the modification date as stored: a signed count of seconds since midnight, January 1, 1904, UTC.
+    /// </summary>
+    public long ModificationDateValue { get; }
+
+    /// <summary>
+    /// Gets the modification date in UTC, or <see langword="null"/> when <see cref="ModificationDateValue"/> is
+    /// outside the range of <see cref="DateTime"/>.
+    /// </summary>
+    public DateTime? ModificationDate => ToDateTime(ModificationDateValue);
 
     /// <summary>
     /// Gets the minimum x-coordinate of the font's bounding box.
@@ -142,13 +154,13 @@ public readonly struct FontHeaderTable
         // Creation date. The date this font was created. This is a long date-time
         // value of data type LongDateTime, which is a 64-bit, signed representation
         // of the number of seconds since Jan. 1, 1904.
-        CreationDate = SpanUtilities.ReadMacOSTimestampLong(data.Slice(offset, 8));
+        CreationDateValue = BinaryPrimitives.ReadInt64BigEndian(data.Slice(offset, 8));
         offset += 8;
 
         // Modification date. The date this font was last modified. This is a
         // long date-time value of data type LongDateTime, which is a 64-bit,
         // signed representation of the number of seconds since Jan. 1, 1904. 
-        ModificationDate = SpanUtilities.ReadMacOSTimestampLong(data.Slice(offset, 8));
+        ModificationDateValue = BinaryPrimitives.ReadInt64BigEndian(data.Slice(offset, 8));
         offset += 8;
 
         // Not documented.
@@ -195,5 +207,19 @@ public readonly struct FontHeaderTable
         offset += 2;
 
         Debug.Assert(offset == data.Length, "Offset should not exceed data length.");
+    }
+
+    private static readonly DateTime Epoch = new(1904, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+    private static DateTime? ToDateTime(long seconds)
+    {
+        long minSeconds = (DateTime.MinValue.Ticks - Epoch.Ticks) / TimeSpan.TicksPerSecond;
+        long maxSeconds = (DateTime.MaxValue.Ticks - Epoch.Ticks) / TimeSpan.TicksPerSecond;
+        if (seconds < minSeconds || seconds > maxSeconds)
+        {
+            return null;
+        }
+
+        return Epoch.AddTicks(seconds * TimeSpan.TicksPerSecond);
     }
 }
