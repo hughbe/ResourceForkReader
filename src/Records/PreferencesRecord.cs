@@ -1,4 +1,5 @@
-using System.Text;
+using MacOSRoman;
+
 
 namespace ResourceForkReader.Records;
 
@@ -19,6 +20,6 @@ public readonly struct PreferencesRecord
     public PreferencesRecord(ReadOnlySpan<byte> data)
     {
         // Structure documented in https://developer.apple.com/library/archive/documentation/mac/pdf/ResEditReference.pdf
-        Data = Encoding.ASCII.GetString(data);
+        Data = MacRoman.GetString(data);
     }
 }

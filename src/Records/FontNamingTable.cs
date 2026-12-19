@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Text;
+using MacOSRoman;
 
 namespace ResourceForkReader.Records;
 
@@ -95,7 +95,7 @@ public readonly struct FontNamingTable
             }
 
             var stringData = data.Slice(stringStart, name.Length);
-            nameStrings[i] = Encoding.ASCII.GetString(stringData);
+            nameStrings[i] = MacRoman.GetString(stringData);
         }
 
         NameStrings = nameStrings;

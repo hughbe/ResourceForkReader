@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Text;
+using MacOSRoman;
 
 namespace ResourceForkReader;
 
@@ -110,6 +110,6 @@ public readonly struct ResourceListEntry
 
         Span<byte> nameBytes = stackalloc byte[nameLength];
         fork._stream.ReadExactly(nameBytes);
-        return Encoding.ASCII.GetString(nameBytes);
+        return MacRoman.GetString(nameBytes);
     }
 }

@@ -1,5 +1,5 @@
 ﻿using System.Diagnostics;
-using System.Text;
+using MacOSRoman;
 using ResourceForkReader.Records;
 
 namespace ResourceForkReader.Tests;
@@ -650,7 +650,7 @@ public class ResourceForkTests
                             byte strLength = stringListData[offset];
                             offset += 1;
 
-                            string str = Encoding.ASCII.GetString(stringListData, offset, strLength);
+                            string str = MacRoman.GetString(stringListData.AsSpan(offset, strLength));
                             offset += strLength;
                             list.Add(str);
                         }
@@ -2876,7 +2876,7 @@ public class ResourceForkTests
                 case "zTRM": // "MacSpeak/Desktop.res"
                 case "RRYD": // "MacSpeak/Desktop.res"
                 case "STOT": // "MacSpeak/Desktop.res"
-                case "\x1fN?t": // "MacPaint/Desktop.res"
+                case "\x1fN•t": // "MacPaint/Desktop.res"
                 case "DART": // "DART 1.5.3/DART.res"
                 case "book": // "DART 1.5.3/DART 1.5 Manual.res"
                 case "page": // "DART 1.5.3/DART 1.5 Manual.res"

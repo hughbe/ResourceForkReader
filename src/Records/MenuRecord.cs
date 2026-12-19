@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Text;
+using MacOSRoman;
 
 namespace ResourceForkReader.Records;
 
@@ -125,7 +125,7 @@ public readonly struct MenuRecord
         offset += 1;
 
         // The title of the menu. 
-        Title = Encoding.ASCII.GetString(data.Slice(offset, TitleLength));
+        Title = MacRoman.GetString(data.Slice(offset, TitleLength));
         offset += TitleLength;
 
         // Variable-length data that describes the menu items. If you
@@ -229,7 +229,7 @@ public readonly struct MenuRecord
             }
 
             // Text of the menu item
-            Text = Encoding.ASCII.GetString(data.Slice(offset, TextLength));
+            Text = MacRoman.GetString(data.Slice(offset, TextLength));
             offset += TextLength;
 
             // Icon number, script code, or 0 (as specified by the noicon

@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using System.Text;
+using MacOSRoman;
 
 namespace ResourceForkReader.Records;
 
@@ -38,10 +38,10 @@ public readonly struct VersionStringRecord
         // Structure not documented; inferred from examples.
         int offset = 0;
 
-        Major = Encoding.ASCII.GetString(data.Slice(offset, 2));
+        Major = MacRoman.GetString(data.Slice(offset, 2));
         offset += 2;
 
-        Minor = Encoding.ASCII.GetString(data.Slice(offset, 2));
+        Minor = MacRoman.GetString(data.Slice(offset, 2));
         offset += 2;
 
         Debug.Assert(offset == data.Length, "Did not consume all data for VersionStringRecord.");

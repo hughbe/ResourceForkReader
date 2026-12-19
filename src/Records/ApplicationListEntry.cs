@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Text;
+using MacOSRoman;
 using ResourceForkReader.Utilities;
 
 namespace ResourceForkReader.Records;
@@ -55,7 +55,7 @@ public readonly struct ApplicationListEntry
         byte appNameLength = data[offset];
         offset += 1;
 
-        Application = Encoding.ASCII.GetString(data.Slice(offset, appNameLength));
+        Application = MacRoman.GetString(data.Slice(offset, appNameLength));
         offset += appNameLength;
 
         bytesRead = offset;

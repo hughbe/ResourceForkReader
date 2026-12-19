@@ -1,4 +1,5 @@
-using System.Text;
+using MacOSRoman;
+
 
 namespace ResourceForkReader.Records;
 
@@ -19,6 +20,6 @@ public readonly struct TextRecord
     /// <exception cref="ArgumentException">Thrown when the data is invalid.</exception>
     public TextRecord(ReadOnlySpan<byte> data)
     {
-        Text = Encoding.ASCII.GetString(data);
+        Text = MacRoman.GetString(data);
     }
 }

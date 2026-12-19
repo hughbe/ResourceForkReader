@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Text;
+using MacOSRoman;
 
 namespace ResourceForkReader.Utilities;
 
@@ -27,7 +27,7 @@ internal static class SpanUtilities
         }
 
         bytesRead = 1 + strLength;
-        return Encoding.ASCII.GetString(data.Slice(1, strLength));
+        return MacRoman.GetString(data.Slice(1, strLength));
     }
 
     /// <summary>
@@ -51,7 +51,7 @@ internal static class SpanUtilities
         }
 
         bytesRead = 2 + strLength;
-        return Encoding.ASCII.GetString(data.Slice(2, strLength));
+        return MacRoman.GetString(data.Slice(2, strLength));
     }
 
     /// <summary>
