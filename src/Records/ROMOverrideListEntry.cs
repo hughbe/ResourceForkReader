@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Text;
+using MacOSRoman;
 
 namespace ResourceForkReader.Records;
 
@@ -38,7 +38,7 @@ public struct ROMOverrideListEntry
 
         int offset = 0;
 
-        ResourceType = Encoding.ASCII.GetString(data[offset..(offset + 4)]);
+        ResourceType = MacRoman.GetString(data[offset..(offset + 4)]);
         offset += 4;
 
         ResourceID = BinaryPrimitives.ReadInt16BigEndian(data[offset..]);

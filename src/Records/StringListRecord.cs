@@ -1,5 +1,5 @@
 using System.Buffers.Binary;
-using System.Text;
+using MacOSRoman;
 
 namespace ResourceForkReader.Records;
 
@@ -35,7 +35,7 @@ public readonly struct StringListRecord
             byte strLength = data[offset];
             offset += 1;
 
-            string str = Encoding.ASCII.GetString(data.Slice(offset, strLength));
+            string str = MacRoman.GetString(data.Slice(offset, strLength));
             offset += strLength;
             strings.Add(str);
         }
