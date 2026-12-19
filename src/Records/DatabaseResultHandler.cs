@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -27,7 +27,7 @@ public readonly struct DatabaseResultHandler
     /// <summary>
     /// Gets the list of types handled.
     /// </summary>
-    public List<String4> Types { get;  }
+    public List<FourCharCode> Types { get;  }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DatabaseResultHandler"/> struct.
@@ -51,11 +51,11 @@ public readonly struct DatabaseResultHandler
         NumberOfTypes = BinaryPrimitives.ReadUInt16BigEndian(data.Slice(offset, 2));
         offset += 2;
 
-        var types = new List<String4>(NumberOfTypes);
+        var types = new List<FourCharCode>(NumberOfTypes);
         for (int i = 0; i < NumberOfTypes; i++)
         {
-            types.Add(new String4(data.Slice(offset, String4.Size)));
-            offset += String4.Size;
+            types.Add(new FourCharCode(data.Slice(offset, FourCharCode.Size)));
+            offset += FourCharCode.Size;
         }
 
         Types = types;

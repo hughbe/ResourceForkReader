@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -115,7 +115,7 @@ public readonly struct InstallerDefaultMapRecord
 
         // The User Description is an even-padded Pascal string that the
         // Installer displays on the "Easy Install screen".
-        UserDescription = SpanUtilities.ReadPascalString(data[offset..], out var userDescriptionBytesRead);
+        UserDescription = PascalString.Read(data[offset..], out var userDescriptionBytesRead);
         offset += userDescriptionBytesRead;
 
         if (offset % 2 != 0)

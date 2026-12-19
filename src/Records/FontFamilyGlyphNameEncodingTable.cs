@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -48,7 +48,7 @@ public readonly struct FontFamilyGlyphNameEncodingTable
         var entries = new List<string>(NumberOfEntries);
         for (int i = 0; i < NumberOfEntries; i++)
         {
-            string entry = SpanUtilities.ReadPascalString(data[offset..], out var entryBytesRead);
+            string entry = PascalString.Read(data[offset..], out var entryBytesRead);
             entries.Add(entry);
             offset += entryBytesRead;
         }

@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -143,7 +143,7 @@ public readonly struct WindowRecord
         // the string specifies the length of the string (that is, the
         // number of characters in the title plus 1 byte for the length),
         // in bytes.
-        Title = SpanUtilities.ReadPascalString(data[offset..], out var titleBytesRead);
+        Title = PascalString.Read(data[offset..], out var titleBytesRead);
         offset += titleBytesRead;
 
         if (offset < data.Length && offset % 2 != 0)

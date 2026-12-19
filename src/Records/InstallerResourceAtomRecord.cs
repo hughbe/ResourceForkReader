@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -37,7 +37,7 @@ public readonly struct InstallerResourceAtomRecord
     /// <summary>
     /// Gets the file size.
     /// </summary>
-    public String4 ResourceType { get; }
+    public FourCharCode ResourceType { get; }
 
     /// <summary>
     /// Gets the resource ID of the source resource.
@@ -94,8 +94,8 @@ public readonly struct InstallerResourceAtomRecord
         SourceFileSpecResourceID = BinaryPrimitives.ReadInt16BigEndian(data.Slice(offset, 2));
         offset += 2;
 
-        ResourceType = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        ResourceType = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
         SourceResourceID = BinaryPrimitives.ReadInt16BigEndian(data.Slice(offset, 2));
         offset += 2;
@@ -106,7 +106,7 @@ public readonly struct InstallerResourceAtomRecord
         ResourceSize = BinaryPrimitives.ReadUInt32BigEndian(data.Slice(offset, 4));
         offset += 4;
 
-        Description = SpanUtilities.ReadPascalString(data[offset..], out var descriptionBytesRead);
+        Description = PascalString.Read(data[offset..], out var descriptionBytesRead);
         offset += descriptionBytesRead;
 
         if (offset % 2 != 0)
@@ -114,7 +114,7 @@ public readonly struct InstallerResourceAtomRecord
             offset += 1; // Padding byte to align to even size
         }
 
-        Name = SpanUtilities.ReadPascalString(data[offset..], out var nameBytesRead);
+        Name = PascalString.Read(data[offset..], out var nameBytesRead);
         offset += nameBytesRead;
 
         if (offset % 2 != 0)

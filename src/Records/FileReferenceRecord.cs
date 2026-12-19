@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -17,7 +17,7 @@ public readonly struct FileReferenceRecord
     /// <summary>
     /// Gets the file reference type.
     /// </summary>
-    public String4 Type { get; }
+    public FourCharCode Type { get; }
 
     /// <summary>
     /// Gets the local icon ID.
@@ -42,8 +42,8 @@ public readonly struct FileReferenceRecord
 
         int offset = 0;
 
-        Type = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        Type = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
         LocalIconID = BinaryPrimitives.ReadUInt16BigEndian(data.Slice(offset, 2));
         offset += 2;
@@ -56,7 +56,7 @@ public readonly struct FileReferenceRecord
         }
         else
         {
-            Name = SpanUtilities.ReadPascalString(data[offset..], out var nameBytesRead);
+            Name = PascalString.Read(data[offset..], out var nameBytesRead);
             offset += nameBytesRead;
         }
 

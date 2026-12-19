@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 
 namespace ResourceForkReader.Records;
@@ -18,7 +18,7 @@ public readonly struct ComponentListEntry
     /// <summary>
     /// Type of the component (4-character code).
     /// </summary>
-    public String4 Type { get; }
+    public FourCharCode Type { get; }
 
     /// <summary>
     /// Resource ID of the component.
@@ -40,8 +40,8 @@ public readonly struct ComponentListEntry
         // Structure documented in https://github.com/fuzziqersoftware/resource_dasm/blob/master/src/SystemTemplates.cc#L1171-L1176
         int offset = 0;
 
-        Type = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        Type = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
         ResourceID = BinaryPrimitives.ReadInt16BigEndian(data.Slice(offset, 2));
         offset += 2;

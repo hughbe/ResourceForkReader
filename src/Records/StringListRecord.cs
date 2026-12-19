@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Runtime.InteropServices;
 using MacOSRoman;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -18,7 +18,7 @@ public readonly struct StringListRecord
     /// <summary>
     /// The longest string a 'STR#' resource holds, in characters.
     /// </summary>
-    public const int MaxLength = byte.MaxValue;
+    public const int MaxLength = PascalString.MaxLength;
 
     /// <summary>
     /// Gets the list of strings.
@@ -44,7 +44,7 @@ public readonly struct StringListRecord
         var strings = new List<string>(stringCount);
         for (int i = 0; i < stringCount; i++)
         {
-            strings.Add(SpanUtilities.ReadPascalString(data[offset..], out int bytesRead));
+            strings.Add(PascalString.Read(data[offset..], out int bytesRead));
             offset += bytesRead;
         }
 
@@ -67,10 +67,22 @@ public readonly struct StringListRecord
         }
 
         int byteCount = 2;
-        foreach (string value in values)
+        for (int i = 0; i < values.Length; i++)
         {
+            string value = values[i];
             ArgumentNullException.ThrowIfNull(value, nameof(values));
-            byteCount += SpanUtilities.GetPascalStringByteCount(value, lengthSize: 1, nameof(values));
+            if (value.Length > MaxLength)
+            {
+                throw new ArgumentException($"String {i} has {value.Length} characters; a string can have at most {MaxLength}.", nameof(values));
+            }
+
+            int unencodable = MacRoman.IndexOfUnencodable(value);
+            if (unencodable >= 0)
+            {
+                throw new ArgumentException($"Mac OS Roman has no character U+{(int)value[unencodable]:X4} ('{value[unencodable]}'), at index {unencodable} of string {i}.", nameof(values));
+            }
+
+            byteCount += 1 + value.Length;
         }
 
         return byteCount;
@@ -98,9 +110,7 @@ public readonly struct StringListRecord
         int offset = 2;
         foreach (string value in values)
         {
-            destination[offset] = (byte)value.Length;
-            offset += 1;
-            offset += MacRoman.GetBytes(value, destination[offset..]);
+            offset += PascalString.Write(value, destination[offset..]);
         }
 
         return offset;

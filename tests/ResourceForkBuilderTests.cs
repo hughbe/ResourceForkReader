@@ -1,6 +1,5 @@
 using System.Buffers.Binary;
 using MacOSRoman;
-using ResourceForkReader.Utilities;
 
 namespace ResourceForkReader.Tests;
 

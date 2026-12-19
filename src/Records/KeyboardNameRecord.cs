@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -32,7 +32,7 @@ public readonly struct KeyboardNameRecord
 
         int offset = 0;
 
-        Name = SpanUtilities.ReadPascalString(data[offset..], out var nameBytesRead);
+        Name = PascalString.Read(data[offset..], out var nameBytesRead);
         offset += nameBytesRead;
 
         Debug.Assert(offset == data.Length, "Did not consume all data for Keyboard Name Record.");

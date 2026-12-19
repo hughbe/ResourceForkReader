@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -34,7 +34,7 @@ public readonly struct VideoCardRecord
         // 8-87
         int offset = 0;
 
-        Name = SpanUtilities.ReadPascalString(data, out var nameBytesRead);
+        Name = PascalString.Read(data, out var nameBytesRead);
         offset += nameBytesRead;
 
         Debug.Assert(offset == data.Length, "Did not consume all bytes for VideoCardRecord.");

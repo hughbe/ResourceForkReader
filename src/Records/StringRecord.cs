@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -11,7 +11,7 @@ public readonly struct StringRecord
     /// <summary>
     /// The longest string a 'STR ' resource holds, in characters.
     /// </summary>
-    public const int MaxLength = byte.MaxValue;
+    public const int MaxLength = PascalString.MaxLength;
 
     /// <summary>
     /// Gets the string value.
@@ -32,7 +32,7 @@ public readonly struct StringRecord
     {
         int offset = 0;
 
-        Value = SpanUtilities.ReadPascalString(data, out var valueBytesRead);
+        Value = PascalString.Read(data, out var valueBytesRead);
         offset += valueBytesRead;
 
         // Seen cases where string length is odd, followed by a padding byte.
@@ -51,7 +51,7 @@ public readonly struct StringRecord
     /// <exception cref="ArgumentException">Thrown when the string is longer than <see cref="MaxLength"/> characters,
     /// or has a character that Mac OS Roman doesn't have.</exception>
     public static int GetByteCount(ReadOnlySpan<char> value) =>
-        SpanUtilities.GetPascalStringByteCount(value, lengthSize: 1, nameof(value));
+        PascalString.GetByteCount(value);
 
     /// <summary>
     /// Writes the data of a 'STR ' resource that holds a string: its length byte, then its characters in Mac OS Roman.
@@ -62,7 +62,7 @@ public readonly struct StringRecord
     /// <exception cref="ArgumentException">Thrown when the string is longer than <see cref="MaxLength"/> characters,
     /// has a character that Mac OS Roman doesn't have, or doesn't fit in the destination.</exception>
     public static int Write(ReadOnlySpan<char> value, Span<byte> destination) =>
-        SpanUtilities.WritePascalString(value, destination, lengthSize: 1, nameof(value));
+        PascalString.Write(value, destination);
 
     /// <summary>
     /// Gets the data of a 'STR ' resource that holds a string, ready for <see cref="ResourceForkBuilder.Add"/>.
@@ -71,10 +71,5 @@ public readonly struct StringRecord
     /// <returns>The resource's data.</returns>
     /// <exception cref="ArgumentException">Thrown when the string is longer than <see cref="MaxLength"/> characters,
     /// or has a character that Mac OS Roman doesn't have.</exception>
-    public static byte[] GetBytes(ReadOnlySpan<char> value)
-    {
-        byte[] result = new byte[GetByteCount(value)];
-        Write(value, result);
-        return result;
-    }
+    public static byte[] GetBytes(ReadOnlySpan<char> value) => PascalString.GetBytes(value);
 }

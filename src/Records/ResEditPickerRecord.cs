@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -17,7 +17,7 @@ public readonly struct ResEditPickerRecord
     /// <summary>
     /// Gets the type of picker.
     /// </summary>
-    public String4 Type { get; }
+    public FourCharCode Type { get; }
 
     /// <summary>
     /// Gets a value indicating whether to use color.
@@ -52,7 +52,7 @@ public readonly struct ResEditPickerRecord
     /// <summary>
     /// Gets the LDEF type.
     /// </summary>
-    public String4 LDEFType { get; }
+    public FourCharCode LDEFType { get; }
 
     /// <summary>
     /// Gets the option string.
@@ -73,8 +73,8 @@ public readonly struct ResEditPickerRecord
 
         int offset = 0;
 
-        Type = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        Type = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
         UseColor = data[offset];
         offset += 1;
@@ -94,10 +94,10 @@ public readonly struct ResEditPickerRecord
         HorizontalCellSize = BinaryPrimitives.ReadUInt16BigEndian(data.Slice(offset, 2));
         offset += 2;
 
-        LDEFType = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        LDEFType = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
-        OptionString = SpanUtilities.ReadPascalString(data[offset..], out var optionStringBytesRead);
+        OptionString = PascalString.Read(data[offset..], out var optionStringBytesRead);
         offset += optionStringBytesRead;
 
         Debug.Assert(offset == data.Length, "Did not consume all data for ResEdit Picker Record.");

@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader;
 
@@ -17,7 +17,7 @@ public readonly struct ResourceTypeListItem
     /// <summary>
     /// Gets the 4-character resource type code (e.g., "CODE", "STR#", "ICON").
     /// </summary>
-    public String4 Type { get; }
+    public FourCharCode Type { get; }
 
     /// <summary>
     /// Gets the number of resources of this type minus 1.
@@ -43,8 +43,8 @@ public readonly struct ResourceTypeListItem
 
         int offset = 0;
 
-        Type = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        Type = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
         ResourceCount = BinaryPrimitives.ReadUInt16BigEndian(data[offset..]);
         offset += 2;

@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -43,7 +43,7 @@ public readonly struct EditorFont
         PointSize = BinaryPrimitives.ReadUInt16BigEndian(data[offset..]);
         offset += 2;
 
-        Name = SpanUtilities.ReadPascalString(data[offset..], out var bytesRead);
+        Name = PascalString.Read(data[offset..], out var bytesRead);
         offset += bytesRead;
 
         if (offset % 2 != 0)

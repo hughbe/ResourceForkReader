@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -55,7 +55,7 @@ public readonly struct FontFamilyNameTable
         // Base font name. The font family name in a 256 byte long Pascal
         // string. This value is represented by the baseFontName field of the
         // NameTable data type.
-        BaseFontName = SpanUtilities.ReadPascalString(data[offset..], out var baseFontNameBytesRead);
+        BaseFontName = PascalString.Read(data[offset..], out var baseFontNameBytesRead);
         offset += baseFontNameBytesRead;
 
         if (offset == data.Length)
@@ -74,7 +74,7 @@ public readonly struct FontFamilyNameTable
             var suffixes = new List<string>(NumberOfSuffixes);
             for (int i = 0; i < NumberOfSuffixes; i++)
             {
-                var suffix = SpanUtilities.ReadPascalString(data[offset..], out var suffixBytesRead);
+                var suffix = PascalString.Read(data[offset..], out var suffixBytesRead);
                 offset += suffixBytesRead;
                 suffixes.Add(suffix);
             }

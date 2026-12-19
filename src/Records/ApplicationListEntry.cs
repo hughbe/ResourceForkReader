@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
 using MacOSRoman;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -18,7 +18,7 @@ public readonly struct ApplicationListEntry
     /// <summary>
     /// Gets the creator code.
     /// </summary>
-    public String4 Creator { get; }
+    public FourCharCode Creator { get; }
 
     /// <summary>
     /// Gets the directory ID.
@@ -46,8 +46,8 @@ public readonly struct ApplicationListEntry
         // Structure documented in https://github.com/fuzziqersoftware/resource_dasm/blob/master/src/SystemTemplates.cc#L289-L295
         int offset = 0;
 
-        Creator = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        Creator = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
         DirectoryID = BinaryPrimitives.ReadUInt32BigEndian(data.Slice(offset, 4));
         offset += 4;

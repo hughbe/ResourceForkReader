@@ -1,11 +1,11 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using MacOSRoman;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
 /// <summary>
-/// Gets the number of ROM override entries in the list.
+/// Represents an entry in a ROM override list ('ROv#'), which names a resource that replaces a ROM resource.
 /// </summary>
 public struct ROMOverrideListEntry
 {
@@ -17,7 +17,7 @@ public struct ROMOverrideListEntry
     /// <summary>
     /// Gets the resource type of the ROM override.
     /// </summary>
-    public string ResourceType { get; }
+    public FourCharCode ResourceType { get; }
 
     /// <summary>
     /// Gets the resource ID of the ROM override.
@@ -38,8 +38,8 @@ public struct ROMOverrideListEntry
 
         int offset = 0;
 
-        ResourceType = MacRoman.GetString(data[offset..(offset + 4)]);
-        offset += 4;
+        ResourceType = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
         ResourceID = BinaryPrimitives.ReadInt16BigEndian(data[offset..]);
         offset += 2;

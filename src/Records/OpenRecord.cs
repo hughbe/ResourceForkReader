@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -16,12 +16,12 @@ public readonly struct OpenRecord
     /// <summary>
     /// Gets the application signature.
     /// </summary>
-    public String4 ApplicationSignature { get; }
+    public FourCharCode ApplicationSignature { get; }
 
     /// <summary>
     /// Gets the list of file types.
     /// </summary>
-    public List<String4> FileTypes { get; }
+    public List<FourCharCode> FileTypes { get; }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="OpenRecord"/> struct.
@@ -47,15 +47,15 @@ public readonly struct OpenRecord
         // 4       ...     List of file types (each 4-byte ASCII), until end of data
         int offset = 0;
 
-        ApplicationSignature = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        ApplicationSignature = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
         var count = (data.Length - offset) / 4;
-        var fileTypes = new List<String4>(count);
+        var fileTypes = new List<FourCharCode>(count);
         for (int i = 0; i < count; i++)
         {
-            fileTypes.Add(new String4(data.Slice(offset, String4.Size)));
-            offset += String4.Size;
+            fileTypes.Add(new FourCharCode(data.Slice(offset, FourCharCode.Size)));
+            offset += FourCharCode.Size;
         }
 
         FileTypes = fileTypes;

@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -17,7 +17,7 @@ public readonly struct FontDirectoryEntry
     /// <summary>
     /// Gets the tag name of the font.
     /// </summary>
-    public String4 TagName { get; }
+    public FourCharCode TagName { get; }
 
     /// <summary>
     /// Gets the checksum of the font.
@@ -51,8 +51,8 @@ public readonly struct FontDirectoryEntry
         int offset = 0;
 
         // Tag name. The identifying name for this table, such as 'cmap'.
-        TagName = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        TagName = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
         // Checksum. The checksum for this table, which is the unsigned sum of the
         // long values in the table. This number can be used to verify the

@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -22,7 +22,7 @@ public readonly struct TokensRecord
     /// <summary>
     /// Gets the resource type.
     /// </summary>
-    public String4 ResourceType { get; }
+    public FourCharCode ResourceType { get; }
 
     /// <summary>
     /// Gets the resource ID.
@@ -175,8 +175,8 @@ public readonly struct TokensRecord
         offset += 2;
 
         // 'itl4' (the resource type of the tokens resource).
-        ResourceType = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        ResourceType = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
         if (ResourceType != "itl4")
         {

@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -75,7 +75,7 @@ public readonly struct InstallerFileAtomRecord
         FileSize = BinaryPrimitives.ReadUInt32BigEndian(data.Slice(offset, 4));
         offset += 4;
         
-        Description = SpanUtilities.ReadPascalString(data[offset..], out var descriptionBytesRead);
+        Description = PascalString.Read(data[offset..], out var descriptionBytesRead);
         offset += descriptionBytesRead;
 
         if (offset % 2 != 0)

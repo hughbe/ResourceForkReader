@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -75,7 +75,7 @@ public readonly struct City
         Reserved = BinaryPrimitives.ReadInt32BigEndian(data.Slice(offset, 4));
         offset += 4;
 
-        Name = SpanUtilities.ReadPascalString(data[offset..], out var nameBytesRead);
+        Name = PascalString.Read(data[offset..], out var nameBytesRead);
         offset += nameBytesRead;
 
         bytesRead = offset;

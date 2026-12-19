@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -54,10 +54,10 @@ public readonly struct PrinterAccessProtocolAddressRecord
         // Structure documented in https://github.com/fuzziqersoftware/resource_dasm/blob/master/src/SystemTemplates.cc#L932-L938
         int offset = 0;
 
-        Name = SpanUtilities.ReadPascalString(data[offset..], out var nameBytesRead);
+        Name = PascalString.Read(data[offset..], out var nameBytesRead);
         offset += nameBytesRead;
         
-        Type = SpanUtilities.ReadPascalString(data[offset..], out var typeBytesRead);
+        Type = PascalString.Read(data[offset..], out var typeBytesRead);
         offset += typeBytesRead;
 
         byte zoneLength = data[offset];
@@ -72,7 +72,7 @@ public readonly struct PrinterAccessProtocolAddressRecord
         }
         else
         {
-            Zone = SpanUtilities.ReadPascalString(data[offset..], out var zoneBytesRead);
+            Zone = PascalString.Read(data[offset..], out var zoneBytesRead);
             offset += zoneBytesRead;
 
             AddressBlock = BinaryPrimitives.ReadUInt32BigEndian(data.Slice(offset, 4));

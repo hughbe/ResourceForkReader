@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -80,14 +80,14 @@ public struct FileObjectRecord
     public ushort Reserved9 { get; }
 
     /// <summary>
-    /// Gets the creation date (Mac epoch).
+    /// Gets the creation date.
     /// </summary>
-    public DateTime CreationDate { get; }
+    public MacTimestamp CreationDate { get; }
 
     /// <summary>
-    /// Gets the modification date (Mac epoch).
+    /// Gets the modification date.
     /// </summary>
-    public DateTime LastModificationDate { get; }
+    public MacTimestamp LastModificationDate { get; }
 
     /// <summary>
     /// Gets the reserved bytes at offset 34 (4 bytes, possibly backup date).
@@ -158,12 +158,12 @@ public struct FileObjectRecord
         offset += 2;
 
         // +26: Creation date (4 bytes)
-        CreationDate = SpanUtilities.ReadMacOSTimestamp(data.Slice(offset, 4));
-        offset += 4;
+        CreationDate = new MacTimestamp(data.Slice(offset, MacTimestamp.Size));
+        offset += MacTimestamp.Size;
 
         // +30: Modification date (4 bytes)
-        LastModificationDate = SpanUtilities.ReadMacOSTimestamp(data.Slice(offset, 4));
-        offset += 4;
+        LastModificationDate = new MacTimestamp(data.Slice(offset, MacTimestamp.Size));
+        offset += MacTimestamp.Size;
 
         // +34: Reserved10 (4 bytes, possibly backup date)
         Reserved10 = BinaryPrimitives.ReadUInt32BigEndian(data.Slice(offset, 4));

@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -33,7 +33,7 @@ public readonly struct CommandKeysRecord
         // Structure documented in https://github.com/fuzziqersoftware/resource_dasm/blob/master/src/SystemTemplates.cc#L317-L319
         int offset = 0;
 
-        CommandKeys = SpanUtilities.ReadPascalString(data[offset..], out var commandKeysBytesRead);
+        CommandKeys = PascalString.Read(data[offset..], out var commandKeysBytesRead);
         offset += commandKeysBytesRead;
 
         Debug.Assert(offset == data.Length, "Parsed beyond the end of the Command Keys Record data.");

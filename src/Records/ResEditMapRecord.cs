@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -17,7 +17,7 @@ public readonly struct ResEditMapRecord
     /// <summary>
     /// A type code indicating the resource type that this map entry applies to.
     /// </summary>
-    public String4 MapToType { get; }
+    public FourCharCode MapToType { get; }
 
     /// <summary>
     /// A byte indicating whether this map entry is for editor-only resources.
@@ -49,8 +49,8 @@ public readonly struct ResEditMapRecord
         // Structure documented in https://github.com/fuzziqersoftware/resource_dasm/blob/master/src/SystemTemplates.cc#L1088-L1098
         int offset = 0;
 
-        MapToType = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        MapToType = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
         EditorOnly = data[offset];
         offset += 1;

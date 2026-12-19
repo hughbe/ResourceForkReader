@@ -1,5 +1,5 @@
 using System.Buffers.Binary;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader;
 
@@ -121,7 +121,7 @@ public class ResourceFork
     /// <param name="id">The resource ID.</param>
     /// <param name="entry">The resource's entry, if the fork has one.</param>
     /// <returns><see langword="true"/> if the fork has the resource; otherwise, <see langword="false"/>.</returns>
-    public bool TryGetResource(String4 type, short id, out ResourceListEntry entry)
+    public bool TryGetResource(FourCharCode type, short id, out ResourceListEntry entry)
     {
         if (Map.Types.TryGetValue(type, out var entries))
         {

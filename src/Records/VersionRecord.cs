@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -100,7 +100,7 @@ public readonly struct VersionRecord
         // Show version box, and then chooses any command from the View menu
         // other than by Icon or by Small Icon, the Finder window containing
         // this application displays this string.
-        VersionNumber = SpanUtilities.ReadPascalString(data[offset..], out int versionNumberLength);
+        VersionNumber = PascalString.Read(data[offset..], out int versionNumberLength);
         offset += versionNumberLength;
 
         // Version message. This Pascal string identifies the version number and
@@ -113,7 +113,7 @@ public readonly struct VersionRecord
         // ■ For a version resource with a resource ID number of 2, this string
         // is displayed beneath the file’s name next to the file’s icon at the
         // top of the information window.
-        VersionMessage = SpanUtilities.ReadPascalString(data[offset..], out int versionMessageLength);
+        VersionMessage = PascalString.Read(data[offset..], out int versionMessageLength);
         offset += versionMessageLength;
 
         Debug.Assert(offset <= data.Length);

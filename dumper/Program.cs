@@ -1,9 +1,10 @@
 using Spectre.Console;
 using Spectre.Console.Cli;
 using System.ComponentModel;
+using System.Text;
 using System.Text.RegularExpressions;
+using MacTypes;
 using ResourceForkReader;
-using ResourceForkReader.Utilities;
 
 public sealed class Program
 {
@@ -142,10 +143,10 @@ sealed class ListCommand : AsyncCommand<ListSettings>
             filterRegex = new Regex(pattern, RegexOptions.IgnoreCase);
         }
 
-        IEnumerable<KeyValuePair<String4, List<ResourceListEntry>>> types = fork.Map.Types;
+        IEnumerable<KeyValuePair<FourCharCode, List<ResourceListEntry>>> types = fork.Map.Types;
         if (!string.IsNullOrEmpty(settings.Type))
         {
-            types = types.Where(kvp => kvp.Key.ToString() == settings.Type).ToList();
+            types = types.Where(kvp => TypeCodes.Matches(kvp.Key, settings.Type)).ToList();
         }
 
         var totalTypes = fork.Map.Types.Count;
@@ -175,7 +176,7 @@ sealed class ListCommand : AsyncCommand<ListSettings>
             var countInfo = filterRegex != null
                 ? $"{filteredEntries.Count} of {entries.Count}"
                 : entries.Count.ToString();
-            AnsiConsole.MarkupLine($"[bold underline]Type: '{Markup.Escape(type.ToString())}'[/] ({countInfo} resource(s))");
+            AnsiConsole.MarkupLine($"[bold underline]Type: '{Markup.Escape(TypeCodes.Format(type))}'[/] ({countInfo} resource(s))");
             AnsiConsole.WriteLine();
 
             var table = new Table();
@@ -287,14 +288,14 @@ sealed class HexDumpCommand : AsyncCommand<HexDumpSettings>
         }
 
         var matchingType = fork.Map.Types
-            .Where(kvp => kvp.Key.ToString() == settings.Type)
-            .Select(kvp => (KeyValuePair<ResourceForkReader.Utilities.String4, List<ResourceListEntry>>?)kvp)
+            .Where(kvp => TypeCodes.Matches(kvp.Key, settings.Type))
+            .Select(kvp => (KeyValuePair<FourCharCode, List<ResourceListEntry>>?)kvp)
             .FirstOrDefault();
 
         if (matchingType == null)
         {
             AnsiConsole.MarkupLine($"[red]Resource type not found[/]: '{Markup.Escape(settings.Type)}'");
-            AnsiConsole.MarkupLine($"Available types: {string.Join(", ", fork.Map.Types.Keys.Select(k => $"'{k}'"))}");
+            AnsiConsole.MarkupLine($"Available types: {string.Join(", ", fork.Map.Types.Keys.Select(k => $"'{Markup.Escape(TypeCodes.Format(k))}'"))}");
             return Task.FromResult(-1);
         }
 
@@ -422,10 +423,10 @@ sealed class ExtractCommand : AsyncCommand<ExtractSettings>
             filterRegex = new Regex(pattern, RegexOptions.IgnoreCase);
         }
 
-        IEnumerable<KeyValuePair<String4, List<ResourceListEntry>>> types = fork.Map.Types;
+        IEnumerable<KeyValuePair<FourCharCode, List<ResourceListEntry>>> types = fork.Map.Types;
         if (!string.IsNullOrEmpty(settings.Type))
         {
-            types = types.Where(kvp => kvp.Key.ToString() == settings.Type).ToList();
+            types = types.Where(kvp => TypeCodes.Matches(kvp.Key, settings.Type)).ToList();
         }
 
         int totalFiles = 0;
@@ -440,7 +441,7 @@ sealed class ExtractCommand : AsyncCommand<ExtractSettings>
             if (filteredEntries.Count == 0)
                 continue;
 
-            var typeDir = Path.Combine(outputDir.FullName, SanitizeName(type.ToString()));
+            var typeDir = Path.Combine(outputDir.FullName, SanitizeName(TypeCodes.Format(type)));
 
             if (!settings.DryRun)
             {
@@ -459,12 +460,12 @@ sealed class ExtractCommand : AsyncCommand<ExtractSettings>
 
                 if (settings.DryRun)
                 {
-                    AnsiConsole.MarkupLine($"  [cyan]Would extract[/] '{Markup.Escape(type.ToString())}' ID {entry.ID} -> {Path.GetRelativePath(Directory.GetCurrentDirectory(), filePath)} ({data.Length:N0} bytes)");
+                    AnsiConsole.MarkupLine($"  [cyan]Would extract[/] '{Markup.Escape(TypeCodes.Format(type))}' ID {entry.ID} -> {Path.GetRelativePath(Directory.GetCurrentDirectory(), filePath)} ({data.Length:N0} bytes)");
                 }
                 else
                 {
                     await File.WriteAllBytesAsync(filePath, data, cancellationToken);
-                    AnsiConsole.MarkupLine($"  [green]Extracted[/] '{Markup.Escape(type.ToString())}' ID {entry.ID} -> {Path.GetRelativePath(Directory.GetCurrentDirectory(), filePath)} ({data.Length:N0} bytes)");
+                    AnsiConsole.MarkupLine($"  [green]Extracted[/] '{Markup.Escape(TypeCodes.Format(type))}' ID {entry.ID} -> {Path.GetRelativePath(Directory.GetCurrentDirectory(), filePath)} ({data.Length:N0} bytes)");
                 }
 
                 totalFiles++;
@@ -494,4 +495,43 @@ sealed class ExtractCommand : AsyncCommand<ExtractSettings>
 
         return name.Trim();
     }
+}
+
+static class TypeCodes
+{
+    /// <summary>
+    /// Formats a resource type for display. Control characters, such as the NULs in a type of 0x00000000, are written
+    /// as escapes such as <c>\x00</c>, so that every type shows as four visible characters or escapes.
+    /// </summary>
+    public static string Format(FourCharCode code)
+    {
+        Span<char> chars = stackalloc char[FourCharCode.Size];
+        code.TryFormat(chars, out _);
+        if (!chars.ContainsAnyInRange('\0', '\x1F') && !chars.Contains('\x7F'))
+        {
+            return new string(chars);
+        }
+
+        var builder = new StringBuilder(FourCharCode.Size * 4);
+        foreach (char c in chars)
+        {
+            if (char.IsControl(c))
+            {
+                builder.Append($"\\x{(int)c:X2}");
+            }
+            else
+            {
+                builder.Append(c);
+            }
+        }
+
+        return builder.ToString();
+    }
+
+    /// <summary>
+    /// Determines whether a resource type is the one given on the command line, either as its four characters or as
+    /// <see cref="Format"/> shows it.
+    /// </summary>
+    public static bool Matches(FourCharCode code, string? value) =>
+        value is not null && (code.Equals(value) || Format(code) == value);
 }

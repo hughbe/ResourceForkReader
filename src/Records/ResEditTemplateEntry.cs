@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader.Records;
 
@@ -21,7 +21,7 @@ public readonly struct ResEditTemplateEntry
     /// <summary>
     /// A type code indicating the resource type for the template entry.
     /// </summary>
-    public String4 Type { get; }
+    public FourCharCode Type { get; }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ResEditTemplateEntry"/> struct by parsing binary data.
@@ -38,11 +38,11 @@ public readonly struct ResEditTemplateEntry
 
         int offset = 0;
 
-        Label = SpanUtilities.ReadPascalString(data[offset..], out var labelBytesRead);
+        Label = PascalString.Read(data[offset..], out var labelBytesRead);
         offset += labelBytesRead;
 
-        Type = new String4(data.Slice(offset, String4.Size));
-        offset += String4.Size;
+        Type = new FourCharCode(data.Slice(offset, FourCharCode.Size));
+        offset += FourCharCode.Size;
 
         bytesRead = offset;
         Debug.Assert(offset <= data.Length, "Did not consume all data for ResEditTemplateEntry.");

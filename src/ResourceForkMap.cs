@@ -1,5 +1,5 @@
 using System.Buffers.Binary;
-using ResourceForkReader.Utilities;
+using MacTypes;
 
 namespace ResourceForkReader;
 
@@ -33,7 +33,7 @@ public readonly struct ResourceForkMap
     /// Gets each resource type's entries, with the types and each type's entries in the order the map lists them. A
     /// type the map lists twice has the entries of both.
     /// </summary>
-    public OrderedDictionary<String4, List<ResourceListEntry>> Types { get; }
+    public OrderedDictionary<FourCharCode, List<ResourceListEntry>> Types { get; }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ResourceForkMap"/> struct by parsing binary data.
@@ -64,7 +64,7 @@ public readonly struct ResourceForkMap
             throw new ArgumentException("Resource type list extends beyond the end of the map data.", nameof(data));
         }
 
-        var types = new OrderedDictionary<String4, List<ResourceListEntry>>(typeCount);
+        var types = new OrderedDictionary<FourCharCode, List<ResourceListEntry>>(typeCount);
         for (int i = 0; i < typeCount; i++)
         {
             var item = new ResourceTypeListItem(data.Slice(typeList + 2 + i * ResourceTypeListItem.Size, ResourceTypeListItem.Size));
