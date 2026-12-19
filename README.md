@@ -146,16 +146,18 @@ Console.WriteLine($"Resource Types: {map.ResourceTypeCount}");
 ### Writing a Resource Fork
 
 ```csharp
+using ResourceForkReader.Records;
+
 using var input = File.OpenRead("System.res");
 var builder = new ResourceForkBuilder(new ResourceFork(input));
 
 // Change a resource's data, add a resource and remove one.
 if (builder.TryGetResource("STR ", -8192, out var printer))
 {
-    printer.Data = "\x0BLaserWriter"u8.ToArray();
+    printer.Data = StringRecord.GetBytes("LaserWriter");
 }
 
-builder.Add("STR ", 128, "\x05Hello"u8.ToArray(), name: "Greeting");
+builder.Add("STR ", 128, StringRecord.GetBytes("Hello"), name: "Greeting");
 builder.Remove("ICON", 1);
 
 File.WriteAllBytes("System copy.res", builder.ToArray());
@@ -190,6 +192,17 @@ foreach (var entry in strListEntries)
         Console.WriteLine($"  - {str}");
     }
 }
+```
+
+To write string resources, `StringRecord.GetBytes`, `StringListRecord.GetBytes` and `StringWordCountRecord.GetBytes`
+give the data of a `STR `, `STR#` or `WSTR` resource: each string's length (one byte, or two for `WSTR`) and then its
+characters in Mac OS Roman. `GetByteCount` and `Write` do the same into a span without allocating. They throw
+`ArgumentException` for a string longer than the length can hold (255 characters, or 65,535 for `WSTR`), for a list of
+more than 65,535 strings, and for a character Mac OS Roman doesn't have.
+
+```csharp
+builder.Add("STR ", 128, StringRecord.GetBytes("Hello"));
+builder.Add("STR#", 129, StringListRecord.GetBytes("Yes", "No", "Cancel"));
 ```
 
 ---
