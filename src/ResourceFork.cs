@@ -27,6 +27,7 @@ public class ResourceFork
     /// <param name="stream">A seekable and readable stream containing resource fork data.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="stream"/> is null.</exception>
     /// <exception cref="ArgumentException">Thrown when <paramref name="stream"/> is not seekable or readable.</exception>
+    /// <exception cref="EndOfStreamException">Thrown when the stream ends before the end of the header or the map.</exception>
     public ResourceFork(Stream stream)
     {
         ArgumentNullException.ThrowIfNull(stream);
@@ -40,10 +41,7 @@ public class ResourceFork
 
         // Read the header
         Span<byte> headerData = stackalloc byte[ResourceForkHeader.Size];
-        if (_stream.Read(headerData) != ResourceForkHeader.Size)
-        {
-            throw new ArgumentException("Unable to read complete resource fork header from stream.", nameof(stream));
-        }
+        _stream.ReadExactly(headerData);
 
         Header = new ResourceForkHeader(headerData);
 
@@ -62,10 +60,7 @@ public class ResourceFork
             : (rentedArray = ArrayPool<byte>.Shared.Rent(mapLength)).AsSpan(0, mapLength);
         try
         {
-            if (_stream.Read(mapData) != mapLength)
-            {
-                throw new ArgumentException("Unable to read complete resource fork map from stream.", nameof(stream));
-            }
+            _stream.ReadExactly(mapData);
 
             Map = new ResourceForkMap(mapData);
         }
@@ -111,10 +106,7 @@ public class ResourceFork
         // Length of following resource data
         _stream.Seek(dataOffset, SeekOrigin.Begin);
         Span<byte> sizeData = stackalloc byte[4];
-        if (_stream.Read(sizeData) != 4)
-        {
-            throw new ArgumentException("Unable to read resource data size.", nameof(entry));
-        }
+        _stream.ReadExactly(sizeData);
         
         int dataSize = BinaryPrimitives.ReadInt32BigEndian(sizeData);
 
@@ -125,11 +117,7 @@ public class ResourceFork
         while (remaining > 0)
         {
             var toRead = Math.Min(remaining, BufferSize);
-            if (_stream.Read(buffer[..toRead]) != toRead)
-            {
-                throw new ArgumentException("Unable to read complete resource data.", nameof(entry));
-            }
-
+            _stream.ReadExactly(buffer[..toRead]);
             outputStream.Write(buffer[..toRead]);
             remaining -= toRead;
         }

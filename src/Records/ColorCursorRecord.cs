@@ -6,7 +6,7 @@ namespace ResourceForkReader.Records;
 /// <summary>
 /// Represents a color cursor resource ('crsr').
 /// </summary>
-public struct ColorCursorRecord
+public readonly struct ColorCursorRecord
 {
     /// <summary>
     /// The minimum size of a Color Cursor Record in bytes.

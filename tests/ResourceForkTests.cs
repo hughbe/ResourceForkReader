@@ -516,10 +516,10 @@ public class ResourceForkTests
     }
 
     [Fact]
-    public void Ctor_EmptyStream_ThrowsArgumentException()
+    public void Ctor_EmptyStream_ThrowsEndOfStreamException()
     {
         using var stream = new MemoryStream();
-        Assert.Throws<ArgumentException>("stream", () => new ResourceFork(stream));
+        Assert.Throws<EndOfStreamException>(() => new ResourceFork(stream));
     }
 
     [Fact]
