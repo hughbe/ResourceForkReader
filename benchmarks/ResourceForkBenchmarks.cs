@@ -15,9 +15,9 @@ public class ResourceForkBenchmarks
     [GlobalSetup]
     public void Setup()
     {
-        _smallFile = File.ReadAllBytes("Samples/Desktop.res");
-        _mediumFile = File.ReadAllBytes("Samples/Microsoft Excel.res");
-        _largeFile = File.ReadAllBytes("Samples/ResEdit.res");
+        _smallFile = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Samples", "Desktop.res"));
+        _mediumFile = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Samples", "Microsoft Excel.res"));
+        _largeFile = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Samples", "ResEdit.res"));
     }
 
     [Benchmark]
@@ -64,5 +64,38 @@ public class ResourceForkBenchmarks
             }
         }
         return total;
+    }
+
+    [Benchmark]
+    public int GetAllNames_Large()
+    {
+        using var stream = new MemoryStream(_largeFile, writable: false);
+        var fork = new ResourceFork(stream);
+        int total = 0;
+        foreach (var (type, entries) in fork.Map.Types)
+        {
+            foreach (var entry in entries)
+            {
+                total += entry.GetName(fork).Length;
+            }
+        }
+        return total;
+    }
+
+    [Benchmark]
+    public byte[] RewriteFork_Large()
+    {
+        using var stream = new MemoryStream(_largeFile, writable: false);
+        return new ResourceForkBuilder(new ResourceFork(stream)).ToArray();
+    }
+
+    [Benchmark]
+    public byte[] ReplaceResource_Large()
+    {
+        using var stream = new MemoryStream(_largeFile, writable: false);
+        var builder = new ResourceForkBuilder(new ResourceFork(stream));
+        builder.TryGetResource("vers", 1, out var resource);
+        resource!.Data = new byte[] { 1, 2, 3 };
+        return builder.ToArray();
     }
 }

@@ -1,7 +1,7 @@
 
 # ResourceForkReader
 
-ResourceForkReader is a .NET library for reading and parsing classic Mac resource fork files. It provides a simple API to extract resources, inspect headers, and work with resource data in modern .NET applications.
+ResourceForkReader is a .NET library for reading and writing classic Mac resource fork files. It reads headers, maps, names and resource data, and builds forks: copy an existing fork, add, change and remove resources, and write the result.
 
 ---
 
@@ -9,6 +9,7 @@ ResourceForkReader is a .NET library for reading and parsing classic Mac resourc
 
 - Read and parse resource fork files (e.g., from classic Mac applications)
 - Access resource types, IDs, names, and data
+- Write resource forks laid out as the Resource Manager writes them
 - Support for common resource record types
 - Utility methods for working with resource data
 - Low-level access to resource fork structure (headers, maps, attributes)
@@ -63,11 +64,17 @@ foreach (var (type, entries) in resourceFork.Map.Types)
 
 ### ResourceFork
 
-- `ResourceFork(Stream stream)`: Parses a resource fork from a seekable, readable stream.
+- `ResourceFork(Stream stream)`: Parses a resource fork from a seekable, readable stream, starting at its current position. The map is read into memory, so names are read without going back to the stream.
 - `Header`: Gets the `ResourceForkHeader` (offsets and lengths for data/map sections).
 - `Map`: Gets the `ResourceForkMap` (resource types, entries, and structure).
+- `TryGetResource(String4 type, short id, out ResourceListEntry entry)`: Finds the first resource with a type and ID, as the Resource Manager does.
 - `GetResourceData(ResourceListEntry entry)`: Returns the resource data as a byte array.
 - `GetResourceData(ResourceListEntry entry, Stream output)`: Writes resource data to a stream.
+- `GetResourceDataLength(ResourceListEntry entry)`: Returns the length of the resource data.
+- `TryGetNameBytes(ResourceListEntry entry, out ReadOnlySpan<byte> name)`: Gets the bytes of a resource's name, in Mac OS Roman.
+- `GetSystemData()`, `GetApplicationData()`: Read the 112 bytes reserved for the system and the 128 bytes available to the application, which come between the header and the resource data.
+
+Reading a resource's data or name checks that it lies inside the fork's data or map, and throws `ArgumentException` if it doesn't.
 
 ### ResourceForkHeader
 
@@ -75,28 +82,41 @@ foreach (var (type, entries) in resourceFork.Map.Types)
 
 ### ResourceForkMap
 
-- `Types`: `Dictionary<String4, List<ResourceListEntry>>` mapping 4-char type codes (e.g., "CODE", "STR#") to resource entries. `String4` implicitly converts to/from `string`.
-- `ResourceTypeCount`: Number of resource types in the map.
+- `Types`: `OrderedDictionary<String4, List<ResourceListEntry>>` mapping 4-char type codes (e.g., "CODE", "STR#") to resource entries, in the order the map lists them. A type the map lists twice has the entries of both. `String4` implicitly converts to/from `string`.
+- `ResourceTypeCount`: The number of resource types minus 1, as the map stores it; `ResourceForkMap.NoTypes` (0xFFFF) when there are none.
 
 ### ResourceTypeListItem
 
 - `Type`: 4-character resource type code (`String4`).
-- `ResourceCount`: Number of resources of this type.
+- `ResourceCount`: Number of resources of this type minus 1.
 - `ResourceListOffset`: Offset to the list of resources of this type.
 
 ### ResourceListEntry
 
 - `ID`: Resource ID (short).
-- `NameOffset`: Offset to the resource name (if present).
+- `NameOffset`: Offset to the resource name, or `ResourceListEntry.NoName` (0xFFFF) for a resource with no name.
 - `Attributes`: Resource attributes (see below).
 - `DataOffset`: Offset to the resource data.
 - `ReservedHandle`: Reserved for handle to resource.
+- `GetName(ResourceFork fork)`: The resource name, or an empty string if it has none.
+
+### ResourceForkBuilder
+
+- `ResourceForkBuilder()`: An empty fork.
+- `ResourceForkBuilder(ResourceFork fork)`: A copy of a fork's resources, system data, application data and map attributes.
+- `Add(String4 type, short id, ReadOnlyMemory<byte> data, string? name, ResourceAttributes attributes)`: Adds a resource, after the others of its type. Throws if there is already a resource with that type and ID.
+- `TryGetResource(String4 type, short id, out ResourceForkBuilderEntry? resource)`, `GetResources(String4 type)`, `Resources`, `Types`, `Count`: Find resources.
+- `Remove(String4 type, short id)`: Removes a resource, and its type when it was the last of that type.
+- `SystemData`, `ApplicationData`, `MapAttributes`: The bytes between the header and the data, and the map's attributes.
+- `ToArray()`, `WriteTo(Stream stream)`, `WriteTo(Span<byte> destination)`, `GetLength()`: Write the fork.
+
+A `ResourceForkBuilderEntry` has the resource's `Type` and `ID`, and `Name`, `Attributes` and `Data`, which can be changed. A name is at most 255 bytes of Mac OS Roman; `null` means no name, which is not the same as an empty name.
 
 ### String4
 
 A zero-allocation inline array struct for 4-byte resource type codes (e.g., `CODE`, `STR#`).
 
-- Implicit conversion to and from `string` for convenient dictionary lookups and switch statements.
+- Implicit conversion to and from `string` for convenient dictionary lookups and switch statements. Characters are encoded as Mac OS Roman, so a type such as `\x1fN•t` converts both ways.
 - Efficient equality and hashing via raw integer comparison.
 - Used throughout the library for resource type codes, creator codes, and other 4-byte identifiers.
 
@@ -122,6 +142,28 @@ Console.WriteLine($"Wrote {length} bytes");
 Console.WriteLine($"DataOffset: {header.DataOffset}, MapOffset: {header.MapOffset}");
 Console.WriteLine($"Resource Types: {map.ResourceTypeCount}");
 ```
+
+### Writing a Resource Fork
+
+```csharp
+using var input = File.OpenRead("System.res");
+var builder = new ResourceForkBuilder(new ResourceFork(input));
+
+// Change a resource's data, add a resource and remove one.
+if (builder.TryGetResource("STR ", -8192, out var printer))
+{
+    printer.Data = "\x0BLaserWriter"u8.ToArray();
+}
+
+builder.Add("STR ", 128, "\x05Hello"u8.ToArray(), name: "Greeting");
+builder.Remove("ICON", 1);
+
+File.WriteAllBytes("System copy.res", builder.ToArray());
+```
+
+The builder writes the fork as the Resource Manager lays it out: the header, the system and application data, the resource data from offset 256, then the map, with its copy of the header, the type list, the reference lists and the names in the order of the types and their resources. Resources read from a fork keep the order of their data, a changed resource keeps its place, and a new resource's data goes after the rest. Resources that shared their data still share it. The map's handles and file reference number, which the Resource Manager fills in when it opens a fork, are written as zero. The builder keeps the memory it is given for each resource's data rather than a copy.
+
+A fork read and written again with nothing changed has the same resources, names, attributes and data. Of the 496 sample forks, 369 are already laid out this way and come out byte for byte the same, apart from the handles and file reference number.
 
 ### Working with String Resources
 
@@ -208,9 +250,15 @@ dotnet run --project benchmarks -c Release
 
 | Benchmark | Time | Allocated |
 |---|---|---|
-| ReadSmallFork (~1.8 KB file) | 151.5 ns | 1.01 KB |
-| ReadMediumFork (~384 KB file) | 1,302 ns | 7.66 KB |
-| ReadLargeFork (~655 KB file) | 3,262 ns | 18.77 KB |
+| ReadSmallFork (~1.8 KB file) | 316 ns | 1.3 KB |
+| ReadMediumFork (~384 KB file) | 2.9 µs | 12.1 KB |
+| ReadLargeFork (~655 KB file) | 5.1 µs | 36.7 KB |
+| GetAllResourceData_Medium (every resource of the 384 KB file) | 218 µs | 400 KB |
+| GetAllNames_Large (every name in the 655 KB file) | 18.6 µs | 67.2 KB |
+| RewriteFork_Large (read the 655 KB fork into a builder and write it) | 481 µs | 1,461 KB |
+| ReplaceResource_Large (the same, changing one resource) | 608 µs | 1,461 KB |
+
+These were measured with BenchmarkDotNet's short job on a machine under heavy load, so the times are approximate.
 
 ---
 

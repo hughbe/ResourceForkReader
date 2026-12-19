@@ -6,7 +6,7 @@ namespace ResourceForkReader;
 /// <summary>
 /// Represents the header of a resource fork containing offsets and lengths for data and map sections.
 /// </summary>
-public struct ResourceForkHeader
+public readonly struct ResourceForkHeader
 {
     /// <summary>
     /// The size of the resource fork header in bytes.

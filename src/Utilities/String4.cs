@@ -170,9 +170,11 @@ public struct String4 : ISpanFormattable, IEquatable<String4>
     /// <summary>
     /// Creates a <see cref="String4"/> from the specified character span.
     /// </summary>
-    /// <param name="value">The character span to create from. Must be at most <see cref="Size"/> characters.</param>
+    /// <param name="value">The character span to create from, encoded as Mac OS Roman. Must be at most
+    /// <see cref="Size"/> characters; a shorter value is padded with zero bytes.</param>
     /// <returns>The new <see cref="String4"/> instance.</returns>
-    /// <exception cref="ArgumentException">Thrown when the value is longer than <see cref="Size"/> characters.</exception>
+    /// <exception cref="ArgumentException">Thrown when the value is longer than <see cref="Size"/> characters, or has a
+    /// character that Mac OS Roman doesn't have.</exception>
     public static String4 FromString(ReadOnlySpan<char> value)
     {
         if (value.Length > Size)
@@ -184,7 +186,10 @@ public struct String4 : ISpanFormattable, IEquatable<String4>
         var span = result.AsSpan();
         for (int i = 0; i < value.Length; i++)
         {
-            span[i] = (byte)value[i];
+            if (!MacRoman.TryGetByte(value[i], out span[i]))
+            {
+                throw new ArgumentException($"Mac OS Roman has no character '{value[i]}'.", nameof(value));
+            }
         }
 
         return result;

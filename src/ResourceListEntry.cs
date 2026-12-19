@@ -15,12 +15,17 @@ public readonly struct ResourceListEntry
     public const int Size = 12;
 
     /// <summary>
+    /// The value of <see cref="NameOffset"/> for a resource that has no name.
+    /// </summary>
+    public const ushort NoName = 0xFFFF;
+
+    /// <summary>
     /// Gets the resource ID.
     /// </summary>
     public short ID { get; }
 
     /// <summary>
-    /// Gets the offset from the beginning of the resource name list to the resource name.
+    /// Gets the offset from the beginning of the resource name list to the resource name, or <see cref="NoName"/>.
     /// </summary>
     public ushort NameOffset { get; }
 
@@ -76,40 +81,15 @@ public readonly struct ResourceListEntry
     }
 
     /// <summary>
-    /// Gets the name of the resource by reading it from the resource fork.
+    /// Gets the name of the resource from the resource fork's map.
     /// </summary>
     /// <param name="fork">The resource fork containing the resource.</param>
     /// <returns>The resource name as a string, or an empty string if the resource has no name.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="fork"/> is null.</exception>
+    /// <exception cref="ArgumentException">Thrown when the name lies outside the map.</exception>
     public readonly string GetName(ResourceFork fork)
     {
         ArgumentNullException.ThrowIfNull(fork);
-
-        if (NameOffset == 0xFFFF)
-        {
-            return string.Empty;
-        }
-
-        // Calculate the absolute offset of the resource name.
-        long nameListOffset = fork._baseOffset
-            + fork.Header.MapOffset
-            + fork.Map.Header.ResourceNameListOffset;
-        long absoluteNameOffset = nameListOffset + NameOffset;
-        if (absoluteNameOffset >= fork._stream.Length)
-        {
-            throw new ArgumentException("Resource name offset is out of bounds.", nameof(fork));
-        }
-
-        // Read the name length (Pascal string format - first byte is length)
-        fork._stream.Seek(absoluteNameOffset, SeekOrigin.Begin);
-        
-        var nameLength = fork._stream.ReadByte();
-        if (nameLength <= 0)
-        {
-            return string.Empty;
-        }
-
-        Span<byte> nameBytes = stackalloc byte[nameLength];
-        fork._stream.ReadExactly(nameBytes);
-        return MacRoman.GetString(nameBytes);
+        return fork.TryGetNameBytes(this, out var name) ? MacRoman.GetString(name) : string.Empty;
     }
 }
