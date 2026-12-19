@@ -7,7 +7,7 @@ namespace ResourceForkReader.Records;
 /// <summary>
 /// Represents a version resource ('vers') containing version information.
 /// </summary>
-public struct VersionRecord
+public readonly struct VersionRecord
 {
     /// <summary>
     /// The minimum size of a version record in bytes.

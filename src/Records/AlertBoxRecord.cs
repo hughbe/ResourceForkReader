@@ -6,7 +6,7 @@ namespace ResourceForkReader.Records;
 /// <summary>
 /// Represents an Alert Box ('ALRT') in a resource fork.
 /// </summary>
-public struct AlertBoxRecord
+public readonly struct AlertBoxRecord
 {
     /// <summary>
     /// The minimum size of a valid AlertBoxRecord in bytes.

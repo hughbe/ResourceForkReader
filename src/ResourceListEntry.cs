@@ -7,7 +7,7 @@ namespace ResourceForkReader;
 /// <summary>
 /// Represents a single resource entry in a resource fork.
 /// </summary>
-public struct ResourceListEntry
+public readonly struct ResourceListEntry
 {
     /// <summary>
     /// The size of a resource list entry in bytes.
@@ -109,11 +109,7 @@ public struct ResourceListEntry
         }
 
         Span<byte> nameBytes = stackalloc byte[nameLength];
-        if (fork._stream.Read(nameBytes) != nameLength)
-        {
-            throw new ArgumentException("Failed to read the full resource name from the stream.", nameof(fork));
-        }
-
+        fork._stream.ReadExactly(nameBytes);
         return Encoding.ASCII.GetString(nameBytes);
     }
 }
