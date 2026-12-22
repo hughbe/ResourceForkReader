@@ -9,7 +9,7 @@
 
     <!-- NuGet package metadata -->
     <PackageId>ResourceForkReader</PackageId>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Authors>Hugh Bellamy</Authors>
     <Description>A lightweight .NET library for reading and writing classic Macintosh resource fork files. Read headers/maps, enumerate types/entries, extract resource data with helpers for common records, and build new forks.</Description>
     <PackageTags>mac;resource-fork;classic-mac;binary-parsing;resources;writer</PackageTags>
@@ -31,7 +31,7 @@
 
   <ItemGroup>
     <PackageReference Include="MacOSRoman" Version="1.0.0" />
-    <PackageReference Include="MacTypes" Version="1.0.0" />
+    <PackageReference Include="MacTypes" Version="1.0.2" />
   </ItemGroup>
 
 </Project>
